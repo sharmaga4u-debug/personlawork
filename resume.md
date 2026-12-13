@@ -1,5 +1,5 @@
 # Giresh Sharma Annavajhala
-**Phone**: +91-8121303545 | **Email**: sharma4uga@gmail.com | **Location**: Hyderabad, India
+**Email**: sharma4uga@gmail.com | **Location**: Hyderabad, India
 
 ---
 
