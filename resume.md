@@ -65,19 +65,10 @@ Technical Lead & Architect with over **13+ years of expertise** delivering high-
 
 ---
 
-## Real-Time Production Projects (Freelance / Additional Projects)
+## Personal Project
 
-| # | Project | Role | Tech Stack |
-|---|---------|------|-----------|
-| 1 | B2C Travel Startup – Multi-Modal Booking Engine | Lead Systems Architect | NestJS, MySQL, Redis, Docker, Kubernetes, Razorpay |
-| 2 | Cymax 3D Platform – Real-Time Collaborative 3D Viewer | Lead 3D WebGL Architect | Three.js, React, Turborepo, Prisma, WebSockets |
-| 3 | Private Jet Fleet Manager – Aviation Fleet Dashboard | Senior Full-Stack Engineer | React, FastAPI, PostgreSQL, Redis, Python |
-| 4 | PharmaTrack – Medication FEFO Inventory Mobile App | Mobile Lead Engineer | React Native, Expo, Firebase, TypeScript |
-| 5 | Election Manager – RSA-Encrypted Digital Voting System | Security & Full-Stack Lead | React, RSA-OAEP Encryption, Node.js |
-| 6 | Matha Software – Multi-Lingual Scheduling System | Full-Stack Developer | React 19, i18n, Node.js |
-| 7 | Tournament Manager & Sport-Split | Full-Stack Developer | Algolia, Supabase, React, Node.js |
-| 8 | Deccanbridge & Udyora Careers – Recruitment SaaS | Full-Stack Developer | React, Node.js, Radix UI, Express |
-| 9 | Flat Maintenance Manager – Residential PropTech | Full-Stack Developer | React, Python, Firebase, RSA-OAEP |
+**Kinnect – encrypted family chat app** (private beta): end-to-end encrypted chats and group video calls,
+medicine reminders, daily check-ins and SOS, on-device translation. React 19, Capacitor, WebRTC, MQTT, ECDH + AES-GCM.
 
 ---
 

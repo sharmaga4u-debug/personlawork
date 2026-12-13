@@ -208,7 +208,7 @@
         if (!host) return;
 
         const rows = [
-            ['React', 'Next.js', 'TypeScript', 'Node.js', 'BFF Architecture', 'AEM', 'Three.js', 'WebRTC'],
+            ['React', 'Next.js', 'TypeScript', 'Node.js', 'BFF Architecture', 'AEM', 'WebRTC'],
             ['Cybersecurity', 'Firebase', 'MySQL', 'Docker', 'Kubernetes', 'Capacitor', 'React Native', 'Python']
         ];
 

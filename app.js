@@ -185,11 +185,6 @@ const skillData = [
     { name: 'Python', category: 'backend', level: 'Core Stack', pct: 87, icon: 'ri-terminal-window-line' },
 
     // 0-to-1 Projects & Extended Tools
-    { name: 'Three.js & WebGL', category: 'zero-to-one', level: '0-to-1 Project', pct: 85, icon: 'ri-shape-line' },
-    { name: 'React Native & Expo', category: 'zero-to-one', level: '0-to-1 Project', pct: 88, icon: 'ri-smartphone-line' },
-    { name: 'Docker & Kubernetes', category: 'zero-to-one', level: '0-to-1 Infrastructure', pct: 84, icon: 'ri-instance-line' },
-    { name: 'Supabase & Algolia Search', category: 'zero-to-one', level: '0-to-1 Integration', pct: 85, icon: 'ri-search-eye-line' },
-    { name: 'Turborepo Monorepos', category: 'zero-to-one', level: '0-to-1 Architecture', pct: 86, icon: 'ri-folders-line' },
     { name: 'WebRTC & Real-time Messaging', category: 'zero-to-one', level: '0-to-1 Project (Kinnect)', pct: 88, icon: 'ri-chat-voice-line' },
     { name: 'Capacitor & On-device AI', category: 'zero-to-one', level: '0-to-1 Project (Kinnect)', pct: 86, icon: 'ri-robot-2-line' }
 ];
@@ -241,162 +236,9 @@ function initSkillsGrid() {
    5. Portfolio Filtering & Project Modal
    ========================================================================== */
 const projectDetails = {
-    "1": {
-        title: "B2C Travel Startup - Multi-Modal Travel Engine",
-        badge: "B2C Travel & Microservices",
-        img: "assets/project1.png",
-        overview: "A multi-modal consumer travel booking engine engineering seamless search, inventory hold, and automated checkout across flights, hotels, buses, cars, and destination activities. Built with dockerized NestJS microservices deployed on Kubernetes.",
-        metrics: [
-            { title: "Uptime SLA", val: "99.9%" },
-            { title: "Booking Engine Latency", val: "<80ms" },
-            { title: "Bookings Processed", val: "50k+" }
-        ],
-        stack: ["NestJS", "MySQL", "Redis", "Docker", "Kubernetes", "Razorpay"],
-        highlights: [
-            "Architected containerized NestJS microservices orchestrated on Kubernetes with autoscaling node groups.",
-            "Integrated multi-provider travel APIs (flights, hotels, buses) into unified Redis-cached checkout pipelines.",
-            "Designed idempotent Razorpay payment webhook handlers with automated retry queues for high transaction volume."
-        ]
-    },
-    "2": {
-        title: "Cymax 3D Platform - Collaborative 3D Viewer",
-        badge: "3D Graphics & Microfrontends",
-        img: "assets/project2.png",
-        overview: "Real-time collaborative 3D product visualizer with interactive hotspot annotation management, headless CMS content delivery, and sub-60ms WebSocket state synchronization across Turborepo microfrontends.",
-        metrics: [
-            { title: "Sync Latency", val: "<60ms" },
-            { title: "3D Render Rate", val: "60 FPS" },
-            { title: "Architecture", val: "Turborepo" }
-        ],
-        stack: ["Three.js", "React", "Turborepo", "Prisma", "WebSockets", "Tailwind CSS"],
-        highlights: [
-            "Developed custom WebGL shader material pipelines in Three.js for photorealistic product rendering.",
-            "Engineered multi-user WebSocket cursor & 3D camera view synchronization with conflict resolution.",
-            "Architected Turborepo monorepo isolating 3D viewports from headless CMS microfrontends."
-        ]
-    },
-    "3": {
-        title: "Private Jet Fleet Manager - Aviation Dashboard",
-        badge: "Aviation Tech & Analytics",
-        img: "assets/project3.png",
-        overview: "Enterprise aviation fleet management platform featuring interactive 3D aircraft model inspection, automated flight report PDF compilation, charter flight pricing, and deposit payment processing.",
-        metrics: [
-            { title: "Audit Compliance", val: "100%" },
-            { title: "3D Inspection", val: "Interactive" },
-            { title: "Report Speed", val: "<2sec PDF" }
-        ],
-        stack: ["React", "FastAPI", "PostgreSQL", "Redis", "Razorpay", "Python"],
-        highlights: [
-            "Built interactive 3D cabin inspector allowing flight operations teams to review seating layouts and aircraft maintenance status.",
-            "Designed asynchronous Python PDF rendering service for instantaneous flight log and passenger manifest generation.",
-            "Implemented Redis caching for real-time fuel burn rate and charter availability calculations."
-        ]
-    },
-    "4": {
-        title: "PharmaTrack - Medication Inventory & FEFO Engine",
-        badge: "HealthTech & Cross-Platform",
-        img: "assets/project4.png",
-        overview: "Family medication inventory app featuring batch tracking, FEFO (First-Expired, First-Out) inventory optimization, local and push medication reminders, and tiered feature gating.",
-        metrics: [
-            { title: "Reminder Reliability", val: "99.9%" },
-            { title: "Inventory Strategy", val: "FEFO Logic" },
-            { title: "Platforms", val: "iOS & Android" }
-        ],
-        stack: ["React Native", "Expo", "Firebase", "TypeScript", "Cloud Functions"],
-        highlights: [
-            "Engineered FEFO algorithm automatically prioritizing near-expiry medicine batches for family administration.",
-            "Integrated background notification push engine guaranteeing offline medication alert delivery.",
-            "Built tier-gated subscription controls (Free vs Pro) secured via Firebase Security Rules and Remote Config."
-        ]
-    },
-    "5": {
-        title: "Election Manager - Cryptographic Digital Voting System",
-        badge: "GovTech & Security",
-        img: "assets/project5.png",
-        overview: "High-security digital voting platform for residential communities with RSA-OAEP encrypted ballots, multi-signature board approval workflows, voter anonymity, and full audit logging.",
-        metrics: [
-            { title: "Anonymity SLA", val: "100%" },
-            { title: "Encryption", val: "RSA-OAEP" },
-            { title: "Audit Trail", val: "Immutably Logged" }
-        ],
-        stack: ["React", "Firebase", "RSA Encryption", "RBAC", "Cloud Functions"],
-        highlights: [
-            "Implemented client-side RSA ballot encryption ensuring voter choices remain completely anonymous end-to-end.",
-            "Designed multi-signature authorization workflow requiring board member key quorums to tally election results.",
-            "Created tamper-evident audit logging for all vote submissions without disclosing voter identity."
-        ]
-    },
-    "6": {
-        title: "Matha Software - Multi-Lingual Scheduling Engine",
-        badge: "Enterprise & i18n",
-        img: "assets/project1.png",
-        overview: "Devotional scheduling and event management platform supporting 4+ languages, role-based access control, interactive data visualization charts, and bulk data import/export capabilities.",
-        metrics: [
-            { title: "Languages", val: "4+ i18n" },
-            { title: "State Sync", val: "<10ms" },
-            { title: "Recurrence Rules", val: "Complex Engine" }
-        ],
-        stack: ["React 19", "Firebase", "i18next", "Zustand", "Recharts", "TypeScript"],
-        highlights: [
-            "Built flexible recurring calendar engine supporting complex regional calendar rules and multi-slot booking.",
-            "Implemented i18next internationalization with dynamic localization asset loading.",
-            "Engineered lightweight client state management with Zustand and interactive telemetry visuals with Recharts."
-        ]
-    },
-    "7": {
-        title: "Tournament Manager & Sport-Split - Sports & Expense Platform",
-        badge: "Sports Tech & Algolia",
-        img: "assets/project2.png",
-        overview: "Dual sports management suite featuring automated round-robin table tennis tournament scheduling, live match scoring, and a group expense splitting application with voting and Supabase synchronization.",
-        metrics: [
-            { title: "Search Speed", val: "Sub-50ms" },
-            { title: "Brackets", val: "Auto Round-Robin" },
-            { title: "Platforms", val: "Web & Mobile" }
-        ],
-        stack: ["React", "React Native", "Firebase", "Supabase", "Algolia Search"],
-        highlights: [
-            "Created automated round-robin match bracket generation algorithm handling tie-breakers and live score tracking.",
-            "Integrated Algolia instant search for sub-second player profile and historical match query resolution.",
-            "Engineered expense splitting algorithms with voting mechanisms and real-time Supabase database sync."
-        ]
-    },
-    "8": {
-        title: "Deccanbridge & Udyora Careers - Recruitment Agencies SaaS",
-        badge: "Recruitment SaaS",
-        img: "assets/project3.png",
-        overview: "Recruitment SaaS platforms engineered for staffing agencies featuring drag-and-drop Kanban candidate pipelines, agency multi-tenancy, candidate management, and recruiter performance analytics.",
-        metrics: [
-            { title: "Pipeline Speed", val: "5x Faster" },
-            { title: "UI Components", val: "Radix UI" },
-            { title: "Tenancy", val: "Multi-Tenant" }
-        ],
-        stack: ["React", "Node.js", "Radix UI", "Tailwind CSS", "Express", "MongoDB"],
-        highlights: [
-            "Built high-performance drag-and-drop Kanban pipeline interface for tracking candidate progression across hiring stages.",
-            "Designed isolated multi-tenant data workspace allowing staffing agencies to safely manage candidate databases.",
-            "Created candidate resume parsing modal UI with skill tag extraction and instant search filtering."
-        ]
-    },
-    "9": {
-        title: "Flat Maintenance Manager - Residential PropTech Platform",
-        badge: "PropTech & Finance",
-        img: "assets/project4.png",
-        overview: "Residential community maintenance management platform featuring flexible maintenance cost calculation models, encrypted proposal voting, and automated resident welfare association (RWA) billing.",
-        metrics: [
-            { title: "Calculation Models", val: "Multi-Rule Engine" },
-            { title: "Proposal Voting", val: "RSA Encrypted" },
-            { title: "RWA Admin", val: "Automated Invoicing" }
-        ],
-        stack: ["React", "Python", "Firebase", "RSA-OAEP", "Chart.js"],
-        highlights: [
-            "Developed multi-model fee calculation engine supporting square-footage, flat-rate, and tiered maintenance rules.",
-            "Implemented encrypted voting system for resident association budget approvals and community decisions.",
-            "Designed financial analytics dashboard tracking monthly dues collection, overdue alerts, and expense telemetry."
-        ]
-    },
     "10": {
         title: "Kinnect - Private, Family-First Chat App",
-        badge: "Latest Launch · Encrypted Messaging",
+        badge: "Private Beta · Encrypted Messaging",
         img: "",
         liveUrl: "https://sharmaga4u-debug.github.io/kinnect/",
         overview: "An end-to-end encrypted messenger built from scratch for families spread across generations and time zones. It combines everyday messaging and group video calls with shared activities and family-care features, running entirely on free infrastructure (public MQTT relay, PeerJS, GitHub Pages) with on-device ML Kit translation.",
@@ -418,9 +260,9 @@ const projectDetails = {
 function initPortfolioFilters() {
     const tabsContainer = document.getElementById('project-tabs');
     const grid = document.getElementById('portfolio-grid');
-    if (!tabsContainer || !grid) return;
+    if (!grid) return;
 
-    tabsContainer.addEventListener('click', (e) => {
+    if (tabsContainer) tabsContainer.addEventListener('click', (e) => {
         if (e.target.classList.contains('tab-btn')) {
             tabsContainer.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             e.target.classList.add('active');
@@ -629,7 +471,7 @@ function initTerminalCLI() {
         'help': 'Available commands: <br> • <span class="text-amber">skills</span> - List core stack & framework experience<br> • <span class="text-amber">projects</span> - Display featured portfolio apps<br> • <span class="text-amber">hire</span> - Open remote contract request prompt<br> • <span class="text-amber">contact</span> - Show email & social links<br> • <span class="text-amber">whoami</span> - Display remote developer info<br> • <span class="text-amber">clear</span> - Clear terminal buffer',
         'whoami': '<span class="text-cyan">Technical Lead & Full-Stack Architect</span> | Cognizant Technology Solutions<br>Location: Hyderabad, India (Open to Global Remote Roles)<br>13+ Years Engineering Exp. BFF Architecture, Next.js, React, Cybersecurity.',
         'skills': '<b>Core Tech Stack:</b><br> • Frontend: ReactJS, Next.js, TypeScript, HTML5, CSS3, JavaScript<br> • Backend: Node.js, BFF Architecture, REST APIs<br> • Database: MySQL, Firebase<br> • Tools: Jira, Git, Agile, Tomcat Server<br> • Security: Chrome Web Store Threat Prevention, Cybersecurity Auditing',
-        'projects': '<b>Production Projects (Real-Time Experience):</b><br> ✦ <span class="text-cyan">Kinnect</span> – Encrypted Family Chat App, latest launch (React/WebRTC/Capacitor)<br> 1. <span class="text-cyan">Fresenius Health Care Integration</span> – Enterprise Healthcare Platform (Next.js/AEM/BFF)<br> 2. <span class="text-cyan">Cybersecurity Initiative</span> – Chrome Extension Vulnerability Assessment<br> 3. <span class="text-cyan">B2C Travel Booking Engine</span> – Multi-Modal Travel Platform (NestJS/K8s)<br> 4. <span class="text-cyan">Cymax 3D Platform</span> – Real-Time Collaborative 3D Viewer (Three.js)<br> 5. <span class="text-cyan">Private Jet Fleet Manager</span> – Aviation Dashboard (FastAPI/React)<br> 6. <span class="text-cyan">PharmaTrack</span> – Medication FEFO Inventory App (React Native)<br> 7. <span class="text-cyan">Election Manager</span> – RSA-Encrypted Digital Voting<br> 8. <span class="text-cyan">Matha Software</span> – Multi-Lingual Scheduling System<br> 9. <span class="text-cyan">Tournament Manager & Sport-Split</span> – Sports & Expense Platform',
+        'projects': '<b>Projects:</b><br> ✦ <span class="text-cyan">Kinnect</span> – my own encrypted family chat app, private beta (React/WebRTC/Capacitor)<br><b>Enterprise work:</b><br> 1. <span class="text-cyan">Fresenius Health Care Integration</span> – Enterprise Healthcare Platform (Next.js/AEM/BFF)<br> 2. <span class="text-cyan">Cybersecurity Initiative</span> – Chrome Extension Vulnerability Assessment',
         'contact': 'Email: <a href="mailto:sharma4uga@gmail.com" class="text-cyan">sharma4uga@gmail.com</a><br>Phone: <span class="text-cyan">+91-8121303545</span><br>Location: Hyderabad, India<br>LinkedIn: <a href="https://linkedin.com" target="_blank" class="text-cyan">linkedin.com/in/giresh-sharma</a>',
         'hire': '<span class="text-emerald">Ready to connect!</span> Reach out via the Standard Form above or email directly at <span class="text-cyan">sharma4uga@gmail.com</span>.'
     };
