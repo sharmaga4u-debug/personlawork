@@ -1771,3 +1771,17 @@ h1, h2, h3, h4 {
     .featured-project, .phone-mockup, .live-dot { animation: none; }
 }
 
+
+/* Prototype badge (AI product cards) */
+.proto-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: var(--radius-full);
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    color: var(--accent-amber);
+    font-size: 0.75rem;
+    font-weight: 600;
+}

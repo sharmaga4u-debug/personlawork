@@ -236,6 +236,36 @@ function initSkillsGrid() {
    5. Portfolio Filtering & Project Modal
    ========================================================================== */
 const projectDetails = {
+    "11": {
+        title: "Voice Studio - Telugu AI Voice-over",
+        badge: "Prototype · AI Voice",
+        img: "",
+        liveUrl: "",
+        overview: "Voice Studio turns a Telugu script into a natural voice-over with subtitles. It cleans the text first (numbers, short forms), speaks each line with an open-source Indic voice model, then listens back to every line and scores it, so bad lines are redone before the creator sees them. Logins, monthly minutes and an optional Claude script helper are built in.",
+        metrics: [{ title: "Per line, free GPU test", val: "2.7 s" }, { title: "Self-check score", val: "0.96+" }, { title: "Real voices cloned", val: "None" }],
+        stack: ["Next.js", "TypeScript", "Python", "PyTorch", "Indic Parler-TTS", "Claude API"],
+        highlights: ["Text clean-up for Telugu: numbers, dates and short forms read correctly.", "Every line is transcribed back and compared with the script; low scores are flagged.", "Batch mode: about 2.7 s per line on a free Colab T4 GPU in testing.", "Voice-over plus subtitle file, with user accounts and monthly minutes."]
+    },
+    "12": {
+        title: "Front Desk - WhatsApp AI Receptionist",
+        badge: "Prototype · AI Assistant",
+        img: "",
+        liveUrl: "",
+        overview: "Front Desk answers a small business's WhatsApp messages using only the owner's own details (hours, prices, services), books appointments, and hands emergencies, complaints and anything it is unsure about to the owner. The owner sees every chat in a dashboard; staff accounts see only the inbox and bookings.",
+        metrics: [{ title: "Live AI tests passed", val: "8/8" }, { title: "Languages", val: "EN + TE" }, { title: "Per reply (estimate)", val: "≈₹0.04" }],
+        stack: ["Next.js", "TypeScript", "Claude Haiku", "SQLite", "WhatsApp Cloud API"],
+        highlights: ["Answers only from the owner's details and hands over when it is not sure.", "Emergencies get the 108/112 numbers and go straight to the owner.", "Bookings, an inbox with hand-over, and owner/staff roles.", "WhatsApp webhook with signature check (Meta connection still to be tested)."]
+    },
+    "13": {
+        title: "Ooru Seva - Home Services for Towns",
+        badge: "Prototype · Marketplace",
+        img: "",
+        liveUrl: "",
+        overview: "Ooru Seva is a home-services app for towns that the big city apps don't serve. Customers book a service, workers sign up themselves, and a local partner verifies each worker before they receive jobs. Towns, services, prices and currency are data, so it can open in any town in any country.",
+        metrics: [{ title: "Roles", val: "4" }, { title: "Languages", val: "EN + TE" }, { title: "Works in", val: "Any town" }],
+        stack: ["Next.js", "TypeScript", "SQLite", "Role-based access", "i18n"],
+        highlights: ["Four roles: customer, worker, town partner and admin.", "Worker verification by the town partner before any booking.", "Per-town services, prices, currency and booking fee.", "Telugu and English screens for customers and workers."]
+    },
     "10": {
         title: "Kinnect - Private, Family-First Chat App",
         badge: "Private Beta · Encrypted Messaging",
