@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#24305e">
+  <meta name="description" content="A2UI Studio: write A2UI v1.0 messages, see them drawn live, and check them against the official schemas. Free, in the browser.">
+  <title>A2UI Studio: try and check A2UI 1.0 messages</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-icon.png">
+  <link rel="stylesheet" href="a2ui.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icons/icon-192.png" alt="" width="32" height="32">
+      <div><strong>A2UI Studio</strong><span class="tag">A2UI v1.0 · official schemas · runs in your browser</span></div>
+    </div>
+    <div class="actions">
+      <label class="sel">Example
+        <select id="example"></select>
+      </label>
+      <button type="button" id="runBtn" class="btn primary">Run</button>
+      <button type="button" id="fmtBtn" class="btn">Format</button>
+      <button type="button" id="shareBtn" class="btn">Share link</button>
+    </div>
+  </header>
+
+  <nav class="paneTabs" aria-label="Panes">
+    <button type="button" data-pane="edit" class="on">Messages</button>
+    <button type="button" data-pane="view">Preview</button>
+  </nav>
+
+  <main class="grid">
+    <section class="pane" id="pane-edit" aria-label="Messages">
+      <div class="pane-head"><strong>Agent → screen messages</strong><span>JSON array, one object, or one object per line</span></div>
+      <textarea id="code" spellcheck="false" autocomplete="off" aria-label="A2UI messages"></textarea>
+      <div class="pane-head"><strong>Checks</strong><span id="checkSum" role="status"></span></div>
+      <ol id="problems" class="problems"></ol>
+    </section>
+    <section class="pane" id="pane-view" aria-label="Preview">
+      <div class="pane-head"><strong>Preview</strong><span>tap buttons and fill fields</span></div>
+      <div class="phone"><div id="surfaces"></div></div>
+      <div class="pane-head"><strong>Screen → agent messages</strong><span>what your agent would receive</span></div>
+      <ol id="events" class="events"></ol>
+    </section>
+  </main>
+  <p class="foot">Schemas: Google's A2UI repository (Apache-2.0), v1.0 with the basic catalog. Nothing you type leaves this page unless you share a link.</p>
+  <script type="module" src="js/studio.js"></script>
+</body>
+</html>

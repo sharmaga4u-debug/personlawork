@@ -83,6 +83,12 @@
         text: "Customers give electricians, drivers, cooks and others a signed work card. Workers share them as one link; anyone can check a card was not changed.",
         tags: ["A2UI 1.0", "Ed25519 signatures", "No server", "WhatsApp link", "EN + TE", "PWA / APK"],
       },
+      {
+        slug: "a2ui-studio", name: "A2UI Studio", color: "#24305e", deck: "A2UI-Studio",
+        kicker: "Developers · Free tool", badge: "Free · official schemas",
+        text: "Paste the A2UI messages an agent sends, see the screen drawn live, and get each mistake explained in one line, checked against the official v1.0 schemas.",
+        tags: ["A2UI 1.0", "Schema checks", "Live preview", "Share links", "Offline", "PWA / APK"],
+      },
     ];
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
     document.getElementById("apps").innerHTML = APPS.map((a) => `

@@ -1,0 +1,2 @@
+JSON schemas copied from https://github.com/google/A2UI (specification/v1_0/json and
+catalogs/basic/v1), Apache License 2.0. catalog.json = basic catalog + this app's extensions.
