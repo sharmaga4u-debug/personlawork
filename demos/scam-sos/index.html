@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#b3261e">
+  <meta name="description" content="Scam SOS: what to do right after an online fraud in India. Every step comes from an official source. Built on A2UI 1.0.">
+  <title>Scam SOS: what to do after an online fraud</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-icon.png">
+  <link rel="stylesheet" href="a2ui.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icons/icon-192.png" alt="" width="32" height="32">
+      <div><strong>Scam SOS</strong><span class="tag">Official sources · demo</span></div>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="langBtn" class="chip" aria-label="Change language">తెలుగు</button>
+      <button type="button" id="logBtn" class="chip" aria-pressed="false" title="Show the A2UI JSON messages">{ } A2UI</button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Sections">
+    <button type="button" data-view="help" class="on" data-en="Help now" data-te="సహాయం">Help now</button>
+    <button type="button" data-view="notes" data-en="My notes" data-te="నా నోట్స్">My notes</button>
+    <button type="button" data-view="sources" data-en="Sources" data-te="ఆధారాలు">Sources</button>
+  </nav>
+
+  <main>
+    <div id="surfaces" aria-live="polite"></div>
+    <aside id="logPanel" class="log" hidden>
+      <div class="log-head"><strong>A2UI v1.0 message stream</strong><span>newest first · in = agent → screen, out = screen → agent</span></div>
+      <ol id="log"></ol>
+    </aside>
+  </main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

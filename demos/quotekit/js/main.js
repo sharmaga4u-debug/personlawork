@@ -69,7 +69,7 @@ const hostFunctions = {
 function apply(msgs) {
   for (const m of msgs) {
     const resp = renderer.process(m);
-    if (resp) renderer.log.push({ dir: "out", msg: resp });
+    if (resp?.version) renderer.log.push({ dir: "out", msg: resp }); // only real renderer->agent replies
   }
   drawLog();
 }
