@@ -77,6 +77,12 @@
         text: "What to do in the first minutes after an online fraud: call 1930, report, tell the bank. Every step shows the exact sentence from DoT, PIB or RBI that it comes from.",
         tags: ["A2UI 1.0", "Sourced facts", "Call 1930", "Notes on the phone", "EN + TE", "PWA / APK"],
       },
+      {
+        slug: "work-passport", name: "Work Passport", color: "#1f5f3f", deck: "Work-Passport",
+        kicker: "Skilled workers · Trust", badge: "Demo · signed on the phone",
+        text: "Customers give electricians, drivers, cooks and others a signed work card. Workers share them as one link; anyone can check a card was not changed.",
+        tags: ["A2UI 1.0", "Ed25519 signatures", "No server", "WhatsApp link", "EN + TE", "PWA / APK"],
+      },
     ];
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
     document.getElementById("apps").innerHTML = APPS.map((a) => `
