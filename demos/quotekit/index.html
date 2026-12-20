@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f5c5c">
+  <meta name="description" content="Instant interior estimates: modular kitchen and wardrobe quotes with a live price, shared on WhatsApp. Built on A2UI 1.0.">
+  <title>QuoteKit: instant interior estimates</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-icon.png">
+  <link rel="stylesheet" href="a2ui.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icons/icon-192.png" alt="" width="32" height="32">
+      <div><strong id="bizName">QuoteKit</strong><span class="tag">Demo · sample rates</span></div>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="langBtn" class="chip" aria-label="Change language">తెలుగు</button>
+      <button type="button" id="logBtn" class="chip" aria-pressed="false" title="Show the A2UI JSON messages">{ } A2UI</button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Sections">
+    <button type="button" data-view="estimate" class="on" data-en="Estimate" data-te="అంచనా">Estimate</button>
+    <button type="button" data-view="saved" data-en="Saved" data-te="సేవ్ చేసినవి">Saved</button>
+    <button type="button" data-view="rates" data-en="Rates" data-te="రేట్లు">Rates</button>
+    <button type="button" data-view="settings" data-en="Business" data-te="వ్యాపారం">Business</button>
+  </nav>
+
+  <main>
+    <div id="hostbar" class="hostbar" hidden>
+      <label class="chip file">Import CSV <input type="file" id="csvIn" accept=".csv,text/csv"></label>
+      <span id="hostMsg" class="hostmsg" role="status"></span>
+    </div>
+    <div id="surfaces" aria-live="polite"></div>
+    <aside id="logPanel" class="log" hidden>
+      <div class="log-head"><strong>A2UI v1.0 message stream</strong><span>newest first · in = agent → screen, out = screen → agent</span></div>
+      <ol id="log"></ol>
+    </aside>
+  </main>
+
+  <div id="print" class="print-only"></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

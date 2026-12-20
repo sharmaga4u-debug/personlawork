@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14213d">
+  <title>A2UI Lab: small apps built on Google's A2UI 1.0 | Giresh</title>
+  <meta name="description" content="Working demos built on A2UI 1.0, the open standard for agent-generated screens. Each app runs in the browser, installs on a phone and has a deck.">
+  <link rel="icon" href="quotekit/icons/icon-192.png">
+  <style>
+    :root { --ink: #14213d; --muted: #5b6474; --line: #e2e6ee; --bg: #f6f7fb; --accent: #3a5bd9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
+    header { background: var(--ink); color: #fff; padding: 48px 20px 40px; }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    header a { color: #c9d4ff; text-decoration: none; font-size: .95rem; }
+    h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); margin: 14px 0 8px; }
+    header p { max-width: 720px; color: #dfe5f5; margin: 0; }
+    main { padding: 28px 20px 60px; }
+    .note { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font-size: .95rem; color: var(--muted); margin-bottom: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+    .app { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+    .app-top { display: flex; gap: 12px; align-items: center; }
+    .app-top img { width: 52px; height: 52px; border-radius: 12px; }
+    .app h2 { font-size: 1.2rem; margin: 0; }
+    .kicker { font-size: .82rem; color: var(--muted); }
+    .badge { display: inline-block; font-size: .75rem; font-weight: 600; background: #fff4d6; color: #8a5a00; border-radius: 999px; padding: 3px 10px; }
+    .app p { margin: 0; color: #2c3445; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tags span { font-size: .76rem; background: #eef1f8; color: #3b4458; border-radius: 6px; padding: 3px 8px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+    .btns a { font-size: .9rem; text-decoration: none; border-radius: 10px; padding: 9px 14px; border: 1px solid var(--line); color: var(--ink); }
+    .btns a.primary { background: var(--c, var(--accent)); border-color: var(--c, var(--accent)); color: #fff; font-weight: 600; }
+    footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 20px 40px; }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a href="../#projects">← Back to portfolio</a>
+      <h1>A2UI Lab</h1>
+      <p>Small working apps built on <strong>A2UI 1.0</strong>, Google's open standard for screens that AI agents send as safe JSON instead of code.
+        Each one runs in the browser, installs on a phone, works in English and Telugu, and comes with a short deck.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="note">All apps here are <strong>free demos</strong>: no login, no server, data stays on your device. Prices and other numbers inside them are
+      <strong>samples</strong>. Tap <em>{ } A2UI</em> inside an app to see the agent's messages.</div>
+    <div class="grid" id="apps"></div>
+  </main>
+  <footer>Built by Giresh · <a href="mailto:sharma4uga@gmail.com?subject=A2UI%20Lab">Ask for a test APK or a walkthrough</a></footer>
+  <script>
+    // One entry per app. slug = folder under demos/, deck = file name under assets/decks/.
+    const APPS = [
+      {
+        slug: "quotekit", name: "QuoteKit", color: "#0f5c5c", deck: "QuoteKit",
+        kicker: "Interiors · Small business", badge: "Demo · sample rates",
+        text: "Customers tap their kitchen or wardrobe choices and see a live estimate from the dealer's own rate sheet, then send it on WhatsApp or save a PDF.",
+        tags: ["A2UI 1.0", "Live pricing", "WhatsApp share", "CSV rates", "EN + TE", "PWA / APK"],
+      },
+    ];
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    document.getElementById("apps").innerHTML = APPS.map((a) => `
+      <article class="app" style="--c:${a.color}">
+        <div class="app-top"><img src="${a.slug}/icons/icon-192.png" alt="">
+          <div><h2>${esc(a.name)}</h2><div class="kicker">${esc(a.kicker)}</div></div></div>
+        <div><span class="badge">${esc(a.badge)}</span></div>
+        <p>${esc(a.text)}</p>
+        <div class="tags">${a.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
+        <div class="btns">
+          <a class="primary" href="${a.slug}/">Try it</a>
+          <a href="../assets/decks/${a.deck}.pdf" target="_blank" rel="noopener">Deck (PDF)</a>
+          <a href="../assets/decks/${a.deck}.pptx" download>PowerPoint</a>
+        </div>
+      </article>`).join("");
+  </script>
+</body>
+</html>

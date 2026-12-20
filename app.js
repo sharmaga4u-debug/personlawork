@@ -266,6 +266,16 @@ const projectDetails = {
         stack: ["Next.js", "TypeScript", "SQLite", "Role-based access", "i18n"],
         highlights: ["Four roles: customer, worker, town partner and admin.", "Worker verification by the town partner before any booking.", "Per-town services, prices, currency and booking fee.", "Telugu and English screens for customers and workers."]
     },
+    "14": {
+        title: "A2UI Lab - Apps on Google's A2UI 1.0",
+        badge: "Live demos · Free",
+        img: "",
+        liveUrl: "https://sharmaga4u-debug.github.io/personlawork/demos/",
+        overview: "A2UI is Google's open standard (Apache-2.0) for screens that AI agents describe as JSON instead of code. The lab holds small, independent apps built on it. Each runs in the browser with no server, installs on a phone, can be built into an Android APK, and has its agent messages checked against the official A2UI 1.0 schemas in automated tests. First app: QuoteKit, modular kitchen and wardrobe estimates with a live price from a sample rate sheet, shared on WhatsApp.",
+        metrics: [{ title: "Protocol", val: "A2UI 1.0" }, { title: "Languages", val: "EN + TE" }, { title: "Running cost", val: "$0" }],
+        stack: ["A2UI 1.0", "JavaScript", "PWA", "Capacitor", "Node test runner", "JSON Schema"],
+        highlights: ["Own A2UI renderer for the basic catalog (sliders, chips, lists, forms).", "Agent can only call functions the catalog allows (WhatsApp link, print, save file).", "Live price computed by fixed rules, never by AI; every quote marked as an estimate.", "English and Telugu, works offline, Android APK built by GitHub Actions."]
+    },
     "10": {
         title: "Kinnect - Private, Family-First Chat App",
         badge: "Private Beta · Encrypted Messaging",
