@@ -59,6 +59,12 @@
         text: "Customers tap their kitchen or wardrobe choices and see a live estimate from the dealer's own rate sheet, then send it on WhatsApp or save a PDF.",
         tags: ["A2UI 1.0", "Live pricing", "WhatsApp share", "CSV rates", "EN + TE", "PWA / APK"],
       },
+      {
+        slug: "wa-gateway", name: "A2UI → WhatsApp", color: "#075e54", deck: "A2UI-WhatsApp-Gateway",
+        kicker: "Developers · Agencies", badge: "Demo · simulated WhatsApp",
+        text: "One A2UI agent shows a rich screen on the web and the same flow as WhatsApp buttons, lists and questions. Try both side by side and watch every message.",
+        tags: ["A2UI 1.0", "WhatsApp Cloud API shapes", "Signed webhooks", "24-hour rule", "EN + TE", "PWA / APK"],
+      },
     ];
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
     document.getElementById("apps").innerHTML = APPS.map((a) => `

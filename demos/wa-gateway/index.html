@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#075e54">
+  <meta name="description" content="One A2UI agent, two screens: the web and a WhatsApp preview. See how the gateway turns agent screens into WhatsApp buttons, lists and questions.">
+  <title>A2UI → WhatsApp Gateway: playground</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-icon.png">
+  <link rel="stylesheet" href="a2ui.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icons/icon-192.png" alt="" width="32" height="32">
+      <div><strong>A2UI → WhatsApp</strong><span class="tag">Gateway playground · demo</span></div>
+    </div>
+    <div class="controls">
+      <label class="sel"><span class="sr">Sample agent</span>
+        <select id="agentSel">
+          <option value="kitchen">Kitchen estimate</option>
+          <option value="coaching">Coaching demo booking</option>
+        </select>
+      </label>
+      <button type="button" id="langBtn" class="chip">తెలుగు</button>
+      <button type="button" id="resetBtn" class="chip">Restart</button>
+    </div>
+  </header>
+
+  <nav class="paneTabs" aria-label="Panes">
+    <button type="button" data-pane="web" class="on">Web</button>
+    <button type="button" data-pane="wa">WhatsApp</button>
+    <button type="button" data-pane="log">Messages</button>
+  </nav>
+
+  <main class="panes">
+    <section class="pane" id="pane-web" aria-label="Web screen">
+      <h2 class="paneTitle">Web screen <small>A2UI renderer</small></h2>
+      <div id="web" class="webbox"></div>
+    </section>
+
+    <section class="pane" id="pane-wa" aria-label="WhatsApp preview">
+      <h2 class="paneTitle">WhatsApp preview <small>same agent, via the gateway</small></h2>
+      <div class="phone">
+        <div class="wa-head"><div class="wa-av">🏪</div><div><strong id="bizTitle">Demo Business</strong><span>Business account · test</span></div></div>
+        <div class="wa-chat" id="chat" aria-live="polite"></div>
+        <form class="wa-input" id="waForm">
+          <input id="waText" autocomplete="off" placeholder="Message" aria-label="Type a WhatsApp message">
+          <button type="submit" aria-label="Send">➤</button>
+        </form>
+        <div class="wa-sheet" id="sheet" hidden>
+          <div class="wa-sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+            <div class="wa-sheet-head"><button type="button" id="sheetClose" aria-label="Close">✕</button><strong id="sheetTitle"></strong></div>
+            <div id="sheetRows"></div>
+          </div>
+        </div>
+      </div>
+      <p class="note">Simulated phone. Every tap here becomes a real WhatsApp webhook body; every bubble is a real Cloud API message body (see Messages).</p>
+    </section>
+
+    <section class="pane" id="pane-log" aria-label="Message log">
+      <h2 class="paneTitle">Messages <small>newest first</small></h2>
+      <div class="legend">
+        <span class="k a2">A2UI agent → gateway</span><span class="k wo">gateway → WhatsApp API</span>
+        <span class="k wi">WhatsApp webhook → gateway</span><span class="k ag">gateway → agent</span>
+      </div>
+      <ol id="log" class="log"></ol>
+    </section>
+  </main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
