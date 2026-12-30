@@ -814,6 +814,48 @@
      ]
     }
    ]
+  },
+  "Chart": {
+   "type": "object",
+   "description": "A simple chart drawn by the app (SchoolDesk extension). points is bound to a list of {label, value} in the data model. bar = one horizontal bar per item; line = values over time.",
+   "properties": {
+    "component": {
+     "const": "Chart"
+    },
+    "kind": {
+     "type": "string",
+     "enum": [
+      "bar",
+      "line"
+     ],
+     "default": "bar",
+     "description": "bar or line."
+    },
+    "title": {
+     "$ref": "common_types.json#/$defs/DynamicString",
+     "description": "Title shown above the chart."
+    },
+    "points": {
+     "$ref": "common_types.json#/$defs/DataBinding",
+     "description": "Path to an array of {label: string, value: number}."
+    },
+    "unit": {
+     "type": "string",
+     "description": "Unit for values: '%' after the number, '₹' as Indian rupees."
+    },
+    "max": {
+     "type": "number",
+     "description": "Fixed top of the scale (e.g. 100 for percentages). Default: the largest value."
+    },
+    "weight": {
+     "type": "number",
+     "description": "The relative weight of this component within a Row or Column."
+    }
+   },
+   "required": [
+    "component",
+    "points"
+   ]
   }
  },
  "functions": {
@@ -1393,6 +1435,9 @@
     },
     {
      "$ref": "#/components/DateTimeInput"
+    },
+    {
+     "$ref": "#/components/Chart"
     }
    ],
    "discriminator": {

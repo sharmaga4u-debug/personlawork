@@ -19,6 +19,7 @@
       <div><strong id="schoolName">SchoolDesk</strong><span class="tag">Demo · sample data</span></div>
     </div>
     <div class="top-actions">
+      <button type="button" id="aiBtn" class="chip ai" title="AI settings: pick any AI provider and add a key">✨ AI</button>
       <button type="button" id="langBtn" class="chip" aria-label="Change language">తెలుగు</button>
       <button type="button" id="logBtn" class="chip" aria-pressed="false" title="Show the A2UI JSON messages">{ } A2UI</button>
     </div>
@@ -43,6 +44,27 @@
     <input id="askInput" type="text" placeholder="Type or say: “student B absent”, “fees”, “help”" aria-label="Ask SchoolDesk">
     <button type="submit" class="send" aria-label="Send">➤</button>
   </form>
+  <dialog id="aiDlg" class="dlg">
+    <form method="dialog" id="aiForm">
+      <h2>✨ AI settings</h2>
+      <p class="muted">SchoolDesk works with any AI. The AI only explains numbers SchoolDesk has already worked out, and every number it writes is checked. Students are sent as codes like [S7], never by name.</p>
+      <label>Provider
+        <select id="aiProvider"></select>
+      </label>
+      <label>Model <input id="aiModel" type="text" autocomplete="off" spellcheck="false"></label>
+      <label id="aiBaseRow">API base URL <input id="aiBase" type="url" autocomplete="off" spellcheck="false" placeholder="https://api.openai.com/v1"></label>
+      <label>API key <input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key"></label>
+      <p class="muted" id="aiKeyHelp"></p>
+      <p class="muted">The key is saved only in this browser and sent only to the provider above. Free keys (e.g. Gemini free tier) may let the provider use what is sent to improve its products: use them with sample data only.</p>
+      <p id="aiStatus" class="status" role="status"></p>
+      <div class="dlg-btns">
+        <button type="button" id="aiTest" class="btn">Test</button>
+        <button type="button" id="aiClear" class="btn quiet">Remove key</button>
+        <button type="submit" value="save" class="btn primary">Save</button>
+        <button type="submit" value="cancel" class="btn quiet" formnovalidate>Close</button>
+      </div>
+    </form>
+  </dialog>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

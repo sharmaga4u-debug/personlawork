@@ -1,7 +1,8 @@
 // The SchoolDesk "agent": builds A2UI v1.0 screens for the signed-in user's role and checks every
-// button press against the access rules in school.js. In this free demo it runs in the browser and
-// is rule-based (no AI, no server). On a real server the same code would run there, with the user
-// taken from the login session, so a parent could never see another child's data.
+// button press against the access rules in school.js. Commands it knows are understood by rules
+// (intent.js); for the principal's dashboard briefing and free questions it can ask an AI model of
+// the school's choice (ai.js), which only explains numbers worked out in code (insights.js).
+// On a real server the same code would run there, with the user taken from the login session.
 import {
   VIEWS, canView, allowed, sampleData, isoDay, feeDue, dueTerms, terms, attendanceOf, todaySummary,
   cleanEnquiry, cleanNotice, cleanHomework, cleanAttendance, noticesFor, isSchoolDay,
@@ -9,6 +10,8 @@ import {
 import { t } from "./i18n.js";
 import { DEMO_USERS } from "./school.js";
 import { parse, matchName, EXAMPLES } from "./intent.js";
+import { analyse, factText } from "./insights.js";
+import { systemPrompt, briefingPrompt, askPrompt, parseJSON, checkReply, numbersIn, unmask } from "./ai.js";
 
 export const CATALOG = "https://sharmaga4u-debug.github.io/personlawork/demos/schooldesk/catalog.json"; // basic catalog + 1 host function
 const V = "v1.0";
@@ -40,6 +43,7 @@ const required = (path, message) => ({ condition: { call: "required", args: { va
 export function inr(n) {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 }
+const GENERATIVE = /^(write|draft|compose|prepare|suggest|summari[sz]e|analy[sz]e|explain|compare|why|how|what|which|who|should|can you|could you|tell me|give me|plan)\b|\?\s*$|ఎందుకు|ఎలా|రాయ|సూచన|విశ్లేష/i;
 const newId = (p) => `${p}-${Date.now().toString(36).slice(-4).toUpperCase()}${Math.random().toString(36).slice(2, 4).toUpperCase()}`;
 
 export class SchoolAgent {
@@ -54,6 +58,10 @@ export class SchoolAgent {
     this.feeClass = "all";
     this.pending = null;
     this.say = "";
+    this.aiOn = false; // set by the host when an AI provider + key is configured
+    this.aiJobs = []; // work for the AI that the host should run (briefing, questions)
+    this.steps = [];
+    this.draft = null;
     if (this.store.get("classes", null) == null) this.loadSample();
   }
   t(k) {
@@ -165,6 +173,10 @@ export class SchoolAgent {
       return this.swap([this.answerSurface(`${this.t("welcome")} **${u.name}**. ${this.t("welcome_tip")}`), this.firstSurface()]);
     }
     const u = this.user;
+    // With AI on, requests to write, explain or analyse go to the AI (the rules only know fixed commands)
+    if (u.role === "principal" && this.aiOn && GENERATIVE.test(String(textIn).trim())) {
+      return this.swap([this.aiAnswerSurface(textIn), this.homeSurface()]);
+    }
     const p = parse(textIn, u, { classes: this.get("classes"), students: this.get("students") });
     const no = () => this.swap([this.answerSurface(this.t("voice_denied")), this.firstSurface()]);
     const show = (view, msg) => {
@@ -227,7 +239,8 @@ export class SchoolAgent {
         return show("child", msg);
       }
       default:
-        return this.swap([this.answerSurface(`${this.t("not_understood")} ${EXAMPLES[u.role].map((x) => `“${x}”`).join(" · ")}`), this.firstSurface()]);
+        if (u.role === "principal" && this.aiOn) return this.swap([this.aiAnswerSurface(textIn), this.homeSurface()]);
+        return this.swap([this.answerSurface(`${this.t("not_understood")} ${EXAMPLES[u.role].map((x) => `“${x}”`).join(" · ")}${u.role === "principal" ? ` ${this.t("ai_hint")}` : ""}`), this.firstSurface()]);
     }
   }
   firstSurface() {
@@ -242,35 +255,104 @@ export class SchoolAgent {
     ], {}, false);
   }
 
-  // principal
+  // ---------- principal dashboard ----------
+  insights(scope) {
+    return analyse({ classes: this.get("classes"), students: this.get("students"), att: this.get("att", {}), enquiries: this.get("enquiries") }, this.now(), scope);
+  }
+  /** Words for facts and steps. masked=true: students as [S7] codes, for sending to an AI model. */
+  worded(ins, masked = false) {
+    const nameOf = (id) => (masked ? `[S${String(id).slice(1)}]` : this.student(id)?.name || id);
+    const opts = { nameOf, classOf: (id) => this.className(id), day: (iso) => this.day(iso), money: inr };
+    const tr = (k) => this.t(k);
+    const facts = ins.facts.map((f) => ({ id: f.id, step: f.step, text: factText(f, tr, opts) }));
+    const steps = ins.steps.map((st) => ({ id: st.id, text: this.stepText(st, nameOf) }));
+    return { facts, steps };
+  }
+  stepText(st, nameOf = (id) => this.student(id)?.name || id) {
+    if (st.kind === "callParent") return this.t("step_call").replace("${who}", nameOf(st.studentId));
+    if (st.kind === "openFees") return st.classId === "all" ? this.t("step_fees_all") : this.t("step_fees").replace("${cls}", this.className(st.classId));
+    if (st.kind === "openEnquiries") return this.t("step_enq");
+    return "";
+  }
+  kpiLines(k) {
+    return [
+      `${this.t("k_students")}: ${k.students} (${k.classes} ${this.t("classes_word")})`,
+      `${this.t("k_att_today")}: ${k.todayMarked ? `${k.todayPresent}/${k.todayMarked}` : this.t("not_marked_yet")} · ${k.classesMarked}/${k.classes} ${this.t("classes_marked")}`,
+      k.avg10 != null ? `${this.t("avg10")}: ${k.avg10}%` : "",
+      `${this.t("k_fees_due")}: ${inr(k.pending)} · ${k.owing} ${this.t("students_owe")}${k.collectedPct != null ? ` · ${k.collectedPct}% ${this.t("collected")}` : ""}`,
+      `${this.t("k_new_enq")}: ${k.newEnq}`,
+    ].filter(Boolean);
+  }
+  briefFallback(w) {
+    const lines = w.facts.slice(0, 3).map((f) => ({ text: `• ${f.text}` }));
+    const ids = [...new Set(w.facts.map((f) => f.step).filter(Boolean))].slice(0, 3);
+    const steps = ids.map((id) => ({ id, label: w.steps.find((x) => x.id === id)?.text || id }));
+    return { lines: lines.length ? lines : [{ text: `• ${this.t("all_calm")}` }], steps };
+  }
+
   homeSurface() {
     const today = this.now();
-    const day = isoDay(today);
-    const classes = this.get("classes");
-    const students = this.get("students");
-    const ts = todaySummary(this.get("att", {}), classes, students, day);
-    const owing = students.map((s) => feeDue(s, this.cls(s.classId), today)).filter((f) => f.amount > 0);
-    const newEnq = this.get("enquiries").filter((e) => e.status === "new").length;
+    const ins = this.insights();
+    this.steps = ins.steps;
+    const k = ins.kpi;
+    const w = this.worded(ins);
+    const auto = this.briefFallback(w);
+    const sid = this.sid("home");
+    const hour = today.getHours();
     const stats = {
-      students: String(students.length),
-      att: ts.total ? `${ts.present}/${ts.total}` : "-",
-      attSub: `${ts.marked}/${ts.classes} ${this.t("classes_marked")}`,
-      due: inr(owing.reduce((a, f) => a + f.amount, 0)),
-      dueSub: `${owing.length} ${this.t("students_owe")}`,
-      enq: String(newEnq),
+      hello: `## ${this.t(hour < 12 ? "good_morning" : hour < 17 ? "good_afternoon" : "good_evening")}, ${this.user.name}`,
+      date: `${today.toLocaleDateString(this.lang === "te" ? "te-IN" : "en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · ${this.school().name || ""}`,
+      att: k.todayMarked ? `${k.todayPresent}/${k.todayMarked}` : "-",
+      attSub: `${k.classesMarked}/${k.classes} ${this.t("classes_marked")}${k.avg10 != null ? ` · ${this.t("avg10")} ${k.avg10}%` : ""}`,
+      due: inr(k.pending),
+      dueSub: `${k.owing} ${this.t("students_owe")}${k.collectedPct != null ? ` · ${k.collectedPct}% ${this.t("collected")}` : ""}`,
+      students: String(k.students),
+      stuSub: `${k.classes} ${this.t("classes_word")}`,
+      enq: String(k.newEnq),
+      enqSub: ins.facts.find((f) => f.kind === "staleEnq") ? `${ins.facts.find((f) => f.kind === "staleEnq").vars.n} ${this.t("waiting_2d")}` : this.t("all_followed"),
+    };
+    const short = (iso) => {
+      const [y, m, d] = iso.split("-").map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString(this.lang === "te" ? "te-IN" : "en-IN", { day: "numeric", month: "short" });
+    };
+    const st = { new: this.t("st_new"), contacted: this.t("st_contacted"), admitted: this.t("st_admitted"), closed: this.t("st_closed") };
+    const ch = {
+      att: ins.charts.attendance.map((x) => ({ label: short(x.label), value: x.value })),
+      fee: ins.charts.feesByClass.map((x) => ({ label: this.className(x.label).replace(/^Class /, ""), value: x.value })),
+      enq: ins.charts.enquiries.map((x) => ({ label: st[x.label] || x.label, value: x.value })),
     };
     const tile = (id, label, value, sub) => [
       card(id, `${id}_c`), col(`${id}_c`, [`${id}_l`, `${id}_v`, `${id}_s`]),
-      text(`${id}_l`, label, "caption"), fmt(`${id}_v`, `## \${/s/${value}}`), sub ? text(`${id}_s`, { path: `/s/${sub}` }, "caption") : text(`${id}_s`, ""),
+      text(`${id}_l`, label, "caption"), fmt(`${id}_v`, `## \${/s/${value}}`), text(`${id}_s`, { path: `/s/${sub}` }, "caption"),
     ];
-    return create(this.sid("home"), [
-      col("root", ["title", "who", "r1", "r2", "c_access", "c_data"]),
-      ...this.head(this.t("home_title")),
-      row("r1", ["k_stu", "k_att"]), row("r2", ["k_due", "k_enq"]),
-      ...tile("k_stu", this.t("k_students"), "students"),
+    const chart = (id, kind, title, path, unit, extra = {}) => [
+      card(id, `${id}_x`),
+      { id: `${id}_x`, component: "Chart", kind, title, points: { path }, ...(unit ? { unit } : {}), ...extra },
+    ];
+    if (this.aiOn) this.aiJobs.push({ kind: "brief", surfaceId: sid });
+    return create(sid, [
+      col("root", ["hello", "date", "c_brief", "r1", "r2", "charts", "c_access", "c_data"]),
+      text("hello", { path: "/s/hello" }),
+      text("date", { path: "/s/date" }, "caption"),
+      card("c_brief", "brief"),
+      col("brief", ["b_h", "b_lines", "b_steps_h", "b_steps", "b_src"]),
+      text("b_h", `### ✨ ${this.t("brief_h")}`),
+      { id: "b_lines", component: "List", children: { componentId: "bl", path: "/brief/lines" } },
+      text("bl", { path: "text" }),
+      text("b_steps_h", `**${this.t("next_steps")}**`, "caption"),
+      { id: "b_steps", component: "List", direction: "horizontal", children: { componentId: "bs", path: "/brief/steps" } },
+      text("bs_l", { path: "label" }),
+      { id: "bs", component: "Button", child: "bs_l", variant: "primary", action: { event: { name: "aiStep", context: { id: { path: "id" } } } } },
+      text("b_src", { path: "/brief/src" }, "caption"),
+      row("r1", ["k_att", "k_due"]), row("r2", ["k_stu", "k_enq"]),
       ...tile("k_att", this.t("k_att_today"), "att", "attSub"),
       ...tile("k_due", this.t("k_fees_due"), "due", "dueSub"),
-      ...tile("k_enq", this.t("k_new_enq"), "enq"),
+      ...tile("k_stu", this.t("k_students"), "students", "stuSub"),
+      ...tile("k_enq", this.t("k_new_enq"), "enq", "enqSub"),
+      row("charts", ["ch_att", "ch_fee", "ch_enq"]),
+      ...chart("ch_att", "line", this.t("ch_att"), "/ch/att", "%", { max: 100 }),
+      ...chart("ch_fee", "bar", this.t("ch_fee"), "/ch/fee", "₹"),
+      ...chart("ch_enq", "bar", this.t("ch_enq"), "/ch/enq"),
       card("c_access", "acc"),
       col("acc", ["acc_h", "acc_1", "acc_2", "acc_3"]),
       text("acc_h", this.t("access_h")),
@@ -288,7 +370,71 @@ export class SchoolAgent {
       col("clr_box", ["clr_q", "b_clear_ok"]),
       text("clr_q", `**${this.t("clear_all")}?**`),
       ...button("b_clear_ok", this.t("clear_all"), "clearAll", {}, "primary"),
-    ], { s: stats }, false);
+    ], { s: stats, ch, brief: { ...auto, src: this.aiOn ? `✨ ${this.t("ai_thinking")}` : this.t("brief_auto") } }, false);
+  }
+
+  /** A question the rules did not understand, answered by the AI model (principal only). */
+  aiAnswerSurface(question) {
+    const sid = this.sid("aians");
+    this.aiJobs.push({ kind: "ask", surfaceId: sid, question: String(question).slice(0, 500) });
+    this.say = "";
+    return create(sid, [
+      card("root", "c"),
+      col("c", ["q", "a", "steps", "src"]),
+      fmt("q", `🗣️ “${String(question).slice(0, 200).replace(/\$\{/g, "$ {")}”`, "caption"),
+      text("a", { path: "/a" }),
+      { id: "steps", component: "List", direction: "horizontal", children: { componentId: "s", path: "/steps" } },
+      text("s_l", { path: "label" }),
+      { id: "s", component: "Button", child: "s_l", variant: "primary", action: { event: { name: "aiStep", context: { id: { path: "id" } } } } },
+      text("src", { path: "/src" }, "caption"),
+    ], { a: `✨ ${this.t("ai_thinking")}`, steps: [], src: "" }, false);
+  }
+
+  /** What to send to the AI for the current job: prompts + the numbers it may use. */
+  aiPrompt(job) {
+    const ins = this.insights();
+    this.steps = ins.steps;
+    const w = this.worded(ins, true);
+    const kl = this.kpiLines(ins.kpi);
+    const allowedNumbers = numbersIn([...kl, ...w.facts.map((f) => f.text), ...w.steps.map((s) => s.text)].join(" "));
+    const user = job.kind === "brief" ? briefingPrompt(kl, w.facts, w.steps) : askPrompt(job.question, kl, w.facts, w.steps, this.get("classes"));
+    return { system: systemPrompt(this.lang), user, check: { allowedNumbers, stepIds: ins.steps.map((s) => s.id), classIds: this.get("classes").map((c) => c.id) } };
+  }
+
+  /** The AI's reply (or error) for a job -> data-model updates on the card that asked. */
+  aiResult(job, replyText, { model = "", error = "" } = {}) {
+    if (!this.current.includes(job.surfaceId)) return []; // the screen changed meanwhile
+    const nameOf = (id) => this.student(id)?.name;
+    const label = (st) => this.stepText(this.steps.find((x) => x.id === st.step) || {}, nameOf) || st.text;
+    if (error) {
+      const msg = `⚠️ ${this.t("ai_failed")} (${String(error).slice(0, 120)})`;
+      return job.kind === "brief" ? [update(job.surfaceId, "/brief/src", `${msg} · ${this.t("brief_auto")}`)] : [update(job.surfaceId, "/a", msg)];
+    }
+    const { check } = this.aiPrompt(job);
+    const r = checkReply(parseJSON(replyText), check);
+    const src = `✨ ${this.t("ai_by")} ${model} · ${this.t("numbers_checked")}${r.dropped ? ` · ${r.dropped} ${this.t("lines_dropped")}` : ""}`;
+    const steps = r.steps.map((st) => ({ id: st.step, label: unmask(st.text, nameOf) || label(st) }));
+    if (job.kind === "brief") {
+      if (!r.lines.length) return [update(job.surfaceId, "/brief/src", `⚠️ ${this.t("ai_unusable")} · ${this.t("brief_auto")}`)];
+      const out = [update(job.surfaceId, "/brief/lines", r.lines.map((l) => ({ text: `• ${unmask(l.text, nameOf)}` }))), update(job.surfaceId, "/brief/src", src)];
+      if (steps.length) out.push(update(job.surfaceId, "/brief/steps", steps));
+      return out;
+    }
+    if (r.notice) {
+      this.draft = r.notice;
+      steps.unshift({ id: "draft", label: this.t("review_post") });
+    }
+    const answer = r.notice ? `${this.t("draft_ready")} **${r.notice.title}**\n\n${r.notice.text}` : r.answer ? unmask(r.answer, nameOf) : this.t("ai_unusable");
+    this.say = answer.replace(/[*#]/g, "");
+    return [update(job.surfaceId, "/a", `✨ ${answer.replace(/\$\{/g, "$ {")}`), update(job.surfaceId, "/steps", steps), update(job.surfaceId, "/src", src)];
+  }
+  takeJob() {
+    // only jobs whose screen is still showing
+    while (this.aiJobs.length) {
+      const j = this.aiJobs.shift();
+      if (this.current.includes(j.surfaceId) || !this.current.length) return j;
+    }
+    return null;
   }
 
   enquiriesSurface() {
@@ -413,10 +559,12 @@ export class SchoolAgent {
     const rows = studs.map((s) => ({ id: s.id, name: `${s.roll}. ${s.name}`, present: preview ? !preview.includes(s.id) : marks ? marks[s.id] === "P" : true }));
     const absent = marks ? studs.filter((s) => marks[s.id] === "A").map((s) => ({ id: s.id, name: s.name })) : [];
     const state = !isSchoolDay(today) ? this.t("no_school") : marks ? this.t("att_saved") : this.t("att_not_yet");
+    const tips = this.worded(this.insights({ classId: u.classId })).facts.slice(0, 2).map((f) => `💡 ${f.text}`);
     return create(this.sid("att"), [
-      col("root", ["title", "who", "date", "c_list", "btns", "status", ...(absent.length ? ["abs_h", "abs"] : [])]),
+      col("root", ["title", "who", "date", ...(tips.length ? ["tips"] : []), "c_list", "btns", "status", ...(absent.length ? ["abs_h", "abs"] : [])]),
       ...this.head(this.t("att_title")),
       fmt("date", `**${this.className(u.classId)}** · ${this.day(day)} · ${state}`),
+      text("tips", tips.join("\n\n").replace(/\$\{/g, "$ {"), "caption"),
       card("c_list", "list"),
       { id: "list", component: "List", children: { componentId: "r", path: "/rows" } },
       { id: "r", component: "CheckBox", label: { path: "name" }, value: { path: "present" } },
@@ -560,7 +708,7 @@ export class SchoolAgent {
     }
     if (p.kind === "notice") {
       if (!allowed(u, "postNotice", u.role === "teacher" ? { to: p.to } : {})) return no();
-      const res = cleanNotice({ title: p.text.slice(0, 60), text: p.text, to: [p.to] }, this.get("classes"), u);
+      const res = cleanNotice({ title: p.title || p.text.slice(0, 60), text: p.text, to: [p.to] }, this.get("classes"), u);
       if (res.errors) return this.swap([this.answerSurface(res.errors.map((k) => this.t(k)).join(" · ")), this.noticesSurface()]);
       this.store.set("notices", [{ id: newId("N"), date: day, by: u.name, ...res.notice }, ...this.get("notices")].slice(0, 1000));
       return this.swap([this.answerSurface(`${this.t("posted_ok")}: ${this.className(res.notice.to)}`), this.noticesSurface()]);
@@ -600,7 +748,7 @@ export class SchoolAgent {
     // targets are looked up from stored data, never trusted from the screen
     const stu = ctx.id ? this.student(ctx.id) : undefined;
     const target = {
-      setEnquiry: {}, callEnquiry: {}, feeFilter: {}, deleteNotice: {}, loadSample: {}, clearAll: {}, submitEnquiry: {}, enquireAgain: {},
+      setEnquiry: {}, callEnquiry: {}, feeFilter: {}, deleteNotice: {}, loadSample: {}, clearAll: {}, submitEnquiry: {}, enquireAgain: {}, aiStep: {},
       payTerm: { studentId: stu?.id, classId: stu?.classId },
       remindFee: { studentId: stu?.id, classId: stu?.classId },
       saveAttendance: { classId: u?.classId }, allPresent: { classId: u?.classId }, postHomework: { classId: u?.classId },
@@ -611,6 +759,30 @@ export class SchoolAgent {
 
     switch (a.name) {
       // principal
+      case "aiStep": {
+        // the step is looked up in OUR list by id; the AI can only choose among steps the code offered
+        if (ctx.id === "draft" && this.draft) {
+          const d = this.draft;
+          this.draft = null;
+          this.pending = { kind: "notice", to: d.to, title: d.title, text: d.text };
+          return this.swap([this.confirmSurface(`${this.t("post_notice_q")} **${this.className(d.to)}**: **${d.title}** “${d.text}”`), this.noticesSurface()]);
+        }
+        const st = this.steps.find((x) => x.id === ctx.id);
+        if (!st) return [];
+        if (st.kind === "openFees") {
+          this.feeClass = ["all", ...this.get("classes").map((c) => c.id)].includes(st.classId) ? st.classId : "all";
+          return this.swap([this.feesSurface()]);
+        }
+        if (st.kind === "openEnquiries") return this.swap([this.enquiriesSurface()]);
+        if (st.kind === "callParent") {
+          const s2 = this.student(st.studentId);
+          if (!s2) return [];
+          const since = this.insights().facts.find((f) => f.kind === "streak" && f.vars.student === s2.id)?.vars.since || day;
+          const msgText = this.t("wa_checkin").replace("${school}", this.school().name || this.t("the_school")).replace("${name}", s2.name).replace("${date}", this.day(since));
+          return [callFn("openWhatsApp", { url: `https://wa.me/${waTo(s2.parentPhone)}?text=${encodeURIComponent(msgText)}` })];
+        }
+        return [];
+      }
       case "setEnquiry": {
         if (!["contacted", "admitted", "closed"].includes(ctx.status)) return [];
         this.store.set("enquiries", this.get("enquiries").map((e) => (e.id === ctx.id ? { ...e, status: ctx.status } : e)));

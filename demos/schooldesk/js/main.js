@@ -5,6 +5,8 @@ import { A2UIRenderer } from "./a2ui-renderer.js";
 import { SchoolAgent } from "./agent.js";
 import { DEMO_USERS, VIEWS } from "./school.js";
 import { EXAMPLES } from "./intent.js";
+import { Chart } from "./charts.js";
+import { PROVIDERS, ready, callAI } from "./ai.js";
 
 const PREFIX = "schooldesk.";
 const store = {
@@ -65,7 +67,39 @@ function speak(textToSay) {
   speechSynthesis.speak(u);
 }
 
-function apply(msgs) {
+// ---------- AI (any provider; key stays in this browser) ----------
+const aiCfg = () => store.get("ai", null);
+function hash(str) {
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+/** Runs the AI work the agent asked for (briefing or a question) and feeds the reply back to it. */
+function runJob() {
+  for (let job = agent.takeJob(); job; job = agent.takeJob()) runOne(job);
+}
+async function runOne(job) {
+  const cfg = aiCfg();
+  if (!ready(cfg)) return;
+  const { system, user: prompt } = agent.aiPrompt(job);
+  const model = cfg.model || PROVIDERS[cfg.provider].model;
+  const sig = hash(`${cfg.provider}|${model}|${lang}|${system}|${prompt}`);
+  const cache = store.get("aiCache", {});
+  // the same briefing for the same numbers is reused, so the free tier is not used up by tab switches
+  if (job.kind === "brief" && cache.sig === sig) return applyQuiet(agent.aiResult(job, cache.text, { model }));
+  try {
+    const text = await callAI(cfg, system, prompt);
+    if (job.kind === "brief") store.set("aiCache", { sig, text });
+    applyQuiet(agent.aiResult(job, text, { model }));
+  } catch (e) {
+    applyQuiet(agent.aiResult(job, "", { model, error: e.name === "AbortError" ? "timeout" : e.message }));
+  }
+}
+function applyQuiet(msgs) {
+  if (msgs?.length) apply(msgs, { quiet: true });
+}
+
+function apply(msgs, { quiet = false } = {}) {
   for (const m of msgs) {
     const resp = renderer.process(m);
     if (resp?.version) renderer.log.push({ dir: "out", msg: resp });
@@ -84,7 +118,8 @@ function apply(msgs) {
   speak(agent.say);
   agent.say = "";
   drawLog();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (!quiet) window.scrollTo({ top: 0, behavior: "smooth" });
+  runJob();
 }
 
 function onAction(msg, meta) {
@@ -117,7 +152,8 @@ function drawName() {
 function boot() {
   root.replaceChildren();
   agent = new SchoolAgent({ store, lang, user });
-  renderer = new A2UIRenderer(root, { onAction, functions: hostFunctions, agentCallable: Object.keys(hostFunctions), locale: "en-IN" });
+  agent.aiOn = ready(aiCfg());
+  renderer = new A2UIRenderer(root, { onAction, functions: hostFunctions, components: { Chart }, agentCallable: Object.keys(hostFunctions), locale: "en-IN" });
   if (user && !VIEWS[user.role].includes(view)) view = VIEWS[user.role][0];
   drawChrome();
   apply(agent.open(view));
@@ -186,6 +222,58 @@ $("logBtn").onclick = () => {
   $("logBtn").setAttribute("aria-pressed", String(!p.hidden));
   drawLog();
 };
+
+// ---------- AI settings dialog ----------
+const dlg = $("aiDlg");
+$("aiProvider").innerHTML = Object.entries(PROVIDERS).map(([k, p]) => `<option value="${k}">${esc(p.label)}</option>`).join("");
+function fillDlg() {
+  const c = aiCfg() || { provider: "gemini" };
+  $("aiProvider").value = c.provider;
+  $("aiModel").value = c.model || PROVIDERS[c.provider].model;
+  $("aiBase").value = c.base || "";
+  $("aiKey").value = c.key || "";
+  syncDlg();
+  $("aiStatus").textContent = ready(aiCfg()) ? `✅ AI on: ${PROVIDERS[c.provider].label}` : "AI is off: the dashboard shows the summary worked out from school data.";
+}
+function syncDlg() {
+  const p = $("aiProvider").value;
+  $("aiBaseRow").hidden = p !== "openai";
+  const help = PROVIDERS[p].keyHelp;
+  $("aiKeyHelp").innerHTML = help ? `Get a key: <a href="${esc(help)}" target="_blank" rel="noopener">${esc(help.replace(/^https:\/\//, ""))}</a>` : "For a local model (Ollama), use http://localhost:11434/v1 and leave the key empty.";
+}
+const readDlg = () => ({ provider: $("aiProvider").value, model: $("aiModel").value.trim(), base: $("aiBase").value.trim(), key: $("aiKey").value.trim() });
+$("aiProvider").addEventListener("change", () => {
+  $("aiModel").value = PROVIDERS[$("aiProvider").value].model;
+  syncDlg();
+});
+$("aiBtn").onclick = () => {
+  fillDlg();
+  dlg.showModal();
+};
+$("aiTest").onclick = async () => {
+  const c = readDlg();
+  if (!ready(c)) return ($("aiStatus").textContent = "Fill in the model and key first.");
+  $("aiStatus").textContent = "Testing…";
+  try {
+    const out = await callAI(c, "Reply with JSON only.", 'Reply exactly: {"ok":true}');
+    $("aiStatus").textContent = /"ok"\s*:\s*true/.test(out) ? "✅ Works. Press Save." : `⚠️ Unexpected reply: ${out.slice(0, 80)}`;
+  } catch (e) {
+    $("aiStatus").textContent = `⚠️ ${e.message}`.slice(0, 200);
+  }
+};
+$("aiClear").onclick = () => {
+  store.set("ai", null);
+  store.set("aiCache", null);
+  fillDlg();
+  boot();
+};
+dlg.addEventListener("close", () => {
+  if (dlg.returnValue !== "save") return;
+  const c = readDlg();
+  store.set("ai", ready(c) ? c : null);
+  store.set("aiCache", null);
+  boot();
+});
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("sw.js").catch(() => {});

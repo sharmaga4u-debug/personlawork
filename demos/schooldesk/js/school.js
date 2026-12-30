@@ -24,6 +24,7 @@ export const ACTIONS = {
   deleteNotice: ["principal"],
   loadSample: ["principal"],
   clearAll: ["principal"],
+  aiStep: ["principal"], // a suggested next step from the dashboard briefing (looked up by id, never taken from the AI)
   // teacher
   saveAttendance: ["teacher"],
   allPresent: ["teacher"],
@@ -67,16 +68,21 @@ export const SAMPLE_SCHOOL = { name: "Sunrise Demo School", city: "Hyderabad (sa
 
 export const SAMPLE_CLASSES = [
   { id: "c1a", name: "Class 1-A", termFee: 12000 },
+  { id: "c3a", name: "Class 3-A", termFee: 13000 },
   { id: "c5a", name: "Class 5-A", termFee: 15000 },
   { id: "c6a", name: "Class 6-A", termFee: 15000 },
+  { id: "c8a", name: "Class 8-A", termFee: 17000 },
+  { id: "c10a", name: "Class 10-A", termFee: 18000 },
 ];
 
-const NAMES = "ABCDEFGHIJKL".split("");
-/** 12 made-up students, 4 per class, 0000… phone numbers. paidTerms is filled in by sampleData(). */
+const NAMES = "ABCDEFGHIJKLMNOPQRSTUVWX".split("");
+const CLASS_OF = ["c5a", "c5a", "c5a", "c5a", "c1a", "c1a", "c6a", "c6a", "c6a", "c6a", "c1a", "c1a",
+  "c3a", "c3a", "c3a", "c3a", "c8a", "c8a", "c8a", "c8a", "c10a", "c10a", "c10a", "c10a"];
+/** 24 made-up students, 4 per class, 0000… phone numbers. paidTerms is filled in by sampleData(). */
 export const SAMPLE_STUDENTS = NAMES.map((L, i) => ({
   id: `s${i + 1}`,
   name: `Demo Student ${L}`,
-  classId: ["c5a", "c5a", "c5a", "c5a", "c1a", "c1a", "c6a", "c6a", "c6a", "c6a", "c1a", "c1a"][i],
+  classId: CLASS_OF[i],
   roll: (i % 4) + 1,
   parentPhone: `00000000${String(i + 1).padStart(2, "0")}`,
   paidTerms: [],
@@ -84,7 +90,7 @@ export const SAMPLE_STUDENTS = NAMES.map((L, i) => ({
 
 // ---------- dates ----------
 export const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const addDays = (d, k) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + k, 12);
+export const addDays = (d, k) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + k, 12);
 export const isSchoolDay = (d) => d.getDay() !== 0; // Mon–Sat (sample rule)
 
 /** Last n school days before today (not including today), oldest first. */
@@ -147,21 +153,41 @@ export function todaySummary(att, classes, students, day) {
   return { marked: classes.filter((c) => byClass[c.id]).length, classes: classes.length, present, total };
 }
 
-/** Sample data: 10 past school days of attendance (a few absences), fees partly paid, homework, notices, enquiries. */
+/**
+ * Sample data: 20 past school days of attendance, fees partly paid, homework, notices, enquiries.
+ * A few patterns are built in on purpose so the dashboard has something to find: Demo Student G
+ * absent the last 3 school days, Class 8-A attending less, some parents owing two terms,
+ * new admission enquiries waiting more than 2 days.
+ */
 export function sampleData(today) {
-  const days = pastSchoolDays(today, 10);
+  const days = pastSchoolDays(today, 20);
   const att = {};
   days.forEach((day, di) => {
     att[day] = {};
     for (const c of SAMPLE_CLASSES) {
       att[day][c.id] = {};
       SAMPLE_STUDENTS.filter((s) => s.classId === c.id).forEach((s, si) => {
-        att[day][c.id][s.id] = (di + si * 3) % 7 === 0 ? "A" : "P";
+        let absent = (di + si * 3) % 7 === 0;
+        if (c.id === "c8a") absent = (di + si) % 3 === 0; // lower attendance in one class
+        if (s.id === "s7") absent = di >= days.length - 3 ? true : di % 9 === 0; // 3 days in a row, recently
+        att[day][c.id][s.id] = absent ? "A" : "P";
       });
     }
   });
+  // this morning: four classes have already marked attendance (Class 5-A and 6-A are left for the demo teachers)
+  if (isSchoolDay(today)) {
+    const day = isoDay(today);
+    att[day] = {};
+    for (const c of SAMPLE_CLASSES.filter((x) => !["c5a", "c6a"].includes(x.id))) {
+      att[day][c.id] = {};
+      SAMPLE_STUDENTS.filter((s) => s.classId === c.id).forEach((s, si) => (att[day][c.id][s.id] = si === 2 && c.id === "c8a" ? "A" : "P"));
+    }
+  }
   const ts = terms(today).filter((t) => t.due <= isoDay(today)).map((t) => t.id);
-  const students = SAMPLE_STUDENTS.map((s, i) => ({ ...s, paidTerms: i % 3 === 0 ? ts.slice(0, -1) : ts.slice() }));
+  const students = SAMPLE_STUDENTS.map((s, i) => ({
+    ...s,
+    paidTerms: [17, 21].includes(i) ? ts.slice(0, -2) : i % 3 === 0 ? ts.slice(0, -1) : ts.slice(),
+  }));
   const d = (k) => isoDay(addDays(today, k));
   return {
     school: { ...SAMPLE_SCHOOL },
@@ -180,6 +206,11 @@ export function sampleData(today) {
     enquiries: [
       { id: "E-1", child: "Demo Child X", grade: "Class 1", parent: "Demo Parent X", phone: "0000000091", status: "new", date: d(-2) },
       { id: "E-2", child: "Demo Child Y", grade: "Class 6", parent: "Demo Parent Y", phone: "0000000092", status: "contacted", date: d(-5) },
+      { id: "E-3", child: "Demo Child Z", grade: "LKG", parent: "Demo Parent Z", phone: "0000000093", status: "new", date: d(-4) },
+      { id: "E-4", child: "Demo Child W", grade: "Class 3", parent: "Demo Parent W", phone: "0000000094", status: "admitted", date: d(-12) },
+      { id: "E-5", child: "Demo Child V", grade: "UKG", parent: "Demo Parent V", phone: "0000000095", status: "admitted", date: d(-15) },
+      { id: "E-6", child: "Demo Child U", grade: "Class 8", parent: "Demo Parent U", phone: "0000000096", status: "closed", date: d(-18) },
+      { id: "E-7", child: "Demo Child T", grade: "Nursery", parent: "Demo Parent T", phone: "0000000097", status: "new", date: d(0) },
     ],
   };
 }
