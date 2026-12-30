@@ -24,9 +24,9 @@
     </div>
   </header>
 
-  <div class="rolebar">
-    <label for="who" id="whoLabel">View as</label>
-    <select id="who"></select>
+  <div class="rolebar" id="userBar" hidden>
+    <span id="whoText"></span>
+    <button type="button" id="outBtn" class="chip">Sign out</button>
   </div>
 
   <nav class="tabs" id="tabs" aria-label="Sections"></nav>
@@ -38,6 +38,11 @@
       <ol id="log"></ol>
     </aside>
   </main>
+  <form class="askbar" id="askForm" autocomplete="off">
+    <button type="button" id="micBtn" class="mic" aria-label="Speak" title="Speak">🎤</button>
+    <input id="askInput" type="text" placeholder="Type or say: “student B absent”, “fees”, “help”" aria-label="Ask SchoolDesk">
+    <button type="submit" class="send" aria-label="Send">➤</button>
+  </form>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

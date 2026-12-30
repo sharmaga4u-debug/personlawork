@@ -47,3 +47,16 @@ main { max-width: 760px; margin: 0 auto; padding: 16px; }
 #surfaces [data-a2id="r1"] > *, #surfaces [data-a2id="r2"] > * { flex: 1; min-width: 0; }
 #surfaces [data-a2id="bar"], #surfaces [data-a2id="e_btns"] { flex-wrap: wrap; }
 #surfaces [data-a2id="k_due_v"] { color: #b3261e; }
+.rolebar { justify-content: space-between; }
+.rolebar .chip { color: var(--accent); border-color: var(--accent); background: #fff; }
+main { padding-bottom: 96px; }
+.askbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; gap: 8px; align-items: center;
+  padding: 10px 12px; padding-bottom: max(10px, env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(0,0,0,.06); }
+.askbar input { flex: 1; min-width: 0; font: inherit; padding: 12px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); }
+.askbar input:focus { outline: 2px solid var(--focus); }
+.askbar .mic, .askbar .send { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 0; font-size: 1.2rem; cursor: pointer; background: var(--accent); color: #fff; }
+.askbar .mic { background: var(--accent-soft); color: var(--accent-ink); }
+.askbar .mic.on { background: #b3261e; color: #fff; animation: pulse 1s infinite; }
+.askbar .mic[hidden] { display: none; }
+@keyframes pulse { 50% { transform: scale(1.08); } }
+#surfaces [data-a2id="btns"] { flex-wrap: wrap; }

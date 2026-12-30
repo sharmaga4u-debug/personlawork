@@ -7,6 +7,8 @@ import {
   cleanEnquiry, cleanNotice, cleanHomework, cleanAttendance, noticesFor, isSchoolDay,
 } from "./school.js";
 import { t } from "./i18n.js";
+import { DEMO_USERS } from "./school.js";
+import { parse, matchName, EXAMPLES } from "./intent.js";
 
 export const CATALOG = "https://sharmaga4u-debug.github.io/personlawork/demos/schooldesk/catalog.json"; // basic catalog + 1 host function
 const V = "v1.0";
@@ -50,6 +52,8 @@ export class SchoolAgent {
     this.n = 0;
     this.current = [];
     this.feeClass = "all";
+    this.pending = null;
+    this.say = "";
     if (this.store.get("classes", null) == null) this.loadSample();
   }
   t(k) {
@@ -102,13 +106,132 @@ export class SchoolAgent {
     return VIEWS[this.user?.role] || [];
   }
   open(view) {
-    if (!canView(this.user, view)) return this.swap([this.deniedSurface()]);
+    return this.swap([this.surfaceFor(view)]);
+  }
+  /** Builds the screen for a tab without sending anything (checked against the role). */
+  surfaceFor(view) {
+    if (!this.user) return this.signInSurface();
+    if (!canView(this.user, view)) return this.deniedSurface();
+    this.lastView = view;
     const make = {
       home: () => this.homeSurface(), enquiries: () => this.enquiriesSurface(), fees: () => this.feesSurface(),
       notices: () => this.noticesSurface(), attendance: () => this.attendanceSurface(), homework: () => this.homeworkSurface(),
       child: () => this.childSurface(), enquire: () => this.enquireSurface(),
     }[view];
-    return this.swap([make()]);
+    return make();
+  }
+
+  // ---------- sign in by name, answers, confirm cards ----------
+  signInSurface(status = "") {
+    return create(this.sid("signin"), [
+      col("root", ["c", "names"]),
+      card("c", "c_col"),
+      col("c_col", ["t", "s", "f", "b_in", "status"]),
+      text("t", this.t("signin_title")),
+      text("s", this.t("signin_sub"), "caption"),
+      field("f", this.t("your_name"), "/name", { checks: [required("/name", this.t("name_req2"))] }),
+      ...button("b_in", this.t("signin_btn"), "signIn", {}, "primary", [required("/name", this.t("name_req2"))]),
+      text("status", { path: "/status" }, "caption"),
+      fmt("names", `${this.t("demo_names")} ${DEMO_USERS.map((u) => `**${u.name}**`).join(" · ")}`, "caption"),
+    ], { name: "", status });
+  }
+  /** A reply card at the top of the screen (what the agent understood or did). Also spoken by the host. */
+  answerSurface(msg) {
+    this.say = msg.replace(/[*#]/g, "");
+    return create(this.sid("ans"), [card("root", "a"), fmt("a", `💬 ${msg.replace(/\$\{/g, "$ {")}`)], {}, false);
+  }
+  confirmSurface(msg) {
+    this.say = msg.replace(/[*#]/g, "");
+    return create(this.sid("confirm"), [
+      card("root", "c"),
+      col("c", ["q", "btns"]),
+      fmt("q", `🤔 ${msg.replace(/\$\{/g, "$ {")}`),
+      row("btns", ["yes", "no"]),
+      ...button("yes", this.t("yes_do"), "confirmPending", {}, "primary"),
+      ...button("no", this.t("cancel"), "cancelPending", {}, "borderless"),
+    ], {}, false);
+  }
+  names(ids) {
+    return ids.map((id) => this.student(id)?.name.replace("Demo Student ", "") || id).join(", ");
+  }
+
+  /** What the person typed or said. Every intent goes through the same access rules as a button press. */
+  ask(textIn) {
+    this.say = "";
+    if (!this.user) {
+      const u = DEMO_USERS.find((x) => x.id === matchName(textIn));
+      if (!u) return this.swap([this.signInSurface(this.t("name_unknown"))]);
+      this.user = u;
+      return this.swap([this.answerSurface(`${this.t("welcome")} **${u.name}**. ${this.t("welcome_tip")}`), this.firstSurface()]);
+    }
+    const u = this.user;
+    const p = parse(textIn, u, { classes: this.get("classes"), students: this.get("students") });
+    const no = () => this.swap([this.answerSurface(this.t("voice_denied")), this.firstSurface()]);
+    const show = (view, msg) => {
+      if (!canView(u, view)) return no();
+      return this.swap([...(msg ? [this.answerSurface(msg)] : []), this.surfaceFor(view)]);
+    };
+    switch (p.intent) {
+      case "empty":
+        return [];
+      case "signOut":
+        this.user = null;
+        this.pending = null;
+        return this.swap([this.signInSurface()]);
+      case "help":
+        return this.swap([this.answerSurface(`${this.t("try_saying")} ${EXAMPLES[u.role].map((x) => `“${x}”`).join(" · ")}`), this.firstSurface()]);
+      case "open":
+        return show(p.view);
+      case "fees": {
+        if (!canView(u, "fees")) return no();
+        this.feeClass = p.classId || "all";
+        const d = this.feeRows();
+        return show("fees", `${d.total} ${this.t("due_from")} ${d.count} · ${this.className(this.feeClass)}`);
+      }
+      case "markAttendance": {
+        if (!allowed(u, "saveAttendance", { classId: u.classId })) return no();
+        if (p.outside?.length) return this.swap([this.answerSurface(`${this.names(p.outside)}: ${this.t("not_your_class")}`), this.attendanceSurface()]);
+        this.pending = { kind: "att", absent: p.absent };
+        const msg = p.absent.length ? `${this.t("mark_absent_q")} **${this.names(p.absent)}**. ${this.t("others_present")}` : this.t("all_present_q");
+        return this.swap([this.confirmSurface(msg), this.attendanceSurface(false, p.absent)]);
+      }
+      case "postNotice": {
+        const to = u.role === "teacher" ? u.classId : p.to;
+        if (!allowed(u, "postNotice", u.role === "teacher" ? { to } : {})) return no();
+        if (to === "?") return this.swap([this.answerSurface(this.t("which_class")), this.firstSurface()]);
+        this.pending = { kind: "notice", to, text: p.text };
+        return this.swap([this.confirmSurface(`${this.t("post_notice_q")} **${this.className(to)}**: “${p.text}”`), this.noticesSurface()]);
+      }
+      case "postHomework": {
+        if (!allowed(u, "postHomework", { classId: u.classId })) return no();
+        this.pending = { kind: "hw", subject: p.subject, text: p.text };
+        return this.swap([this.confirmSurface(`${this.t("post_hw_q")} **${this.className(u.classId)}**: ${p.subject}: “${p.text}”`), this.homeworkSurface()]);
+      }
+      case "childToday":
+      case "childFees":
+      case "childHomework": {
+        const s = this.student(u.studentId);
+        if (!s || u.role !== "parent") return no();
+        const day = isoDay(this.now());
+        let msg;
+        if (p.intent === "childToday") {
+          const mark = this.get("att", {})?.[day]?.[s.classId]?.[s.id];
+          msg = `${s.name}: ${mark === "P" ? this.t("today_present") : mark === "A" ? this.t("today_absent") : this.t("today_unmarked")}`;
+        } else if (p.intent === "childFees") {
+          const f = feeDue(s, this.cls(s.classId), this.now());
+          msg = f.amount ? `${s.name}: ${inr(f.amount)} ${this.t("due_terms").toLowerCase()} (${f.terms.join(", ")})` : `${s.name}: ${this.t("paid_up")}`;
+        } else {
+          const h = this.get("homework").filter((x) => x.classId === s.classId).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+          msg = h ? `${h.subject} (${this.day(h.date)}): ${h.text}` : this.t("hw_empty");
+        }
+        return show("child", msg);
+      }
+      default:
+        return this.swap([this.answerSurface(`${this.t("not_understood")} ${EXAMPLES[u.role].map((x) => `“${x}”`).join(" · ")}`), this.firstSurface()]);
+    }
+  }
+  firstSurface() {
+    return this.surfaceFor(this.views()[0]);
   }
 
   deniedSurface() {
@@ -281,13 +404,13 @@ export class SchoolAgent {
   }
 
   // teacher
-  attendanceSurface(saved = false) {
+  attendanceSurface(saved = false, preview = null) {
     const u = this.user;
     const today = this.now();
     const day = isoDay(today);
     const marks = this.get("att", {})?.[day]?.[u.classId];
     const studs = this.get("students").filter((s) => s.classId === u.classId).sort((a, b) => a.roll - b.roll);
-    const rows = studs.map((s) => ({ id: s.id, name: `${s.roll}. ${s.name}`, present: marks ? marks[s.id] === "P" : true }));
+    const rows = studs.map((s) => ({ id: s.id, name: `${s.roll}. ${s.name}`, present: preview ? !preview.includes(s.id) : marks ? marks[s.id] === "P" : true }));
     const absent = marks ? studs.filter((s) => marks[s.id] === "A").map((s) => ({ id: s.id, name: s.name })) : [];
     const state = !isSchoolDay(today) ? this.t("no_school") : marks ? this.t("att_saved") : this.t("att_not_yet");
     return create(this.sid("att"), [
@@ -416,6 +539,42 @@ export class SchoolAgent {
     ], {}, false);
   }
 
+  /** Carries out a spoken/typed command after "Yes". The role is checked again at this moment. */
+  runPending() {
+    const p = this.pending;
+    this.pending = null;
+    const u = this.user;
+    const today = this.now();
+    const day = isoDay(today);
+    const no = () => this.swap([this.answerSurface(this.t("voice_denied")), this.firstSurface()]);
+    if (!p || !u) return [];
+    if (p.kind === "att") {
+      if (!allowed(u, "saveAttendance", { classId: u.classId })) return no();
+      if (!isSchoolDay(today)) return this.swap([this.answerSurface(this.t("no_school")), this.attendanceSurface()]);
+      const rows = this.get("students").filter((s) => s.classId === u.classId).map((s) => ({ id: s.id, present: !p.absent.includes(s.id) }));
+      const att = this.get("att", {});
+      att[day] = { ...(att[day] || {}), [u.classId]: cleanAttendance(rows, this.get("students"), u.classId) };
+      this.store.set("att", att);
+      const msg = p.absent.length ? `${this.t("saved_ok")}. ${this.t("absent_h").replace(/#/g, "").trim()}: ${this.names(p.absent)}` : `${this.t("saved_ok")}. ${this.t("all_present")}`;
+      return this.swap([this.answerSurface(msg), this.attendanceSurface(true)]);
+    }
+    if (p.kind === "notice") {
+      if (!allowed(u, "postNotice", u.role === "teacher" ? { to: p.to } : {})) return no();
+      const res = cleanNotice({ title: p.text.slice(0, 60), text: p.text, to: [p.to] }, this.get("classes"), u);
+      if (res.errors) return this.swap([this.answerSurface(res.errors.map((k) => this.t(k)).join(" · ")), this.noticesSurface()]);
+      this.store.set("notices", [{ id: newId("N"), date: day, by: u.name, ...res.notice }, ...this.get("notices")].slice(0, 1000));
+      return this.swap([this.answerSurface(`${this.t("posted_ok")}: ${this.className(res.notice.to)}`), this.noticesSurface()]);
+    }
+    if (p.kind === "hw") {
+      if (!allowed(u, "postHomework", { classId: u.classId })) return no();
+      const res = cleanHomework({ subject: p.subject, text: p.text });
+      if (res.errors) return this.swap([this.answerSurface(res.errors.map((k) => this.t(k)).join(" · ")), this.homeworkSurface()]);
+      this.store.set("homework", [{ id: newId("H"), classId: u.classId, date: day, by: u.name, ...res.homework }, ...this.get("homework")].slice(0, 2000));
+      return this.swap([this.answerSurface(`${this.t("posted_ok")}: ${this.className(u.classId)}`), this.homeworkSurface()]);
+    }
+    return [];
+  }
+
   // ---------- actions ----------
   /** Every action is checked here, on the agent side, before anything changes. */
   handle(msg, meta) {
@@ -429,6 +588,14 @@ export class SchoolAgent {
     const day = isoDay(today);
     const deny = () => [update(a.surfaceId, "/status", this.t("not_allowed"))].concat(this.swap([this.deniedSurface()]));
     const status = (key) => [update(a.surfaceId, "/status", Array.isArray(key) ? key.map((k) => this.t(k)).join(" · ") : this.t(key))];
+
+    if (a.name === "signIn") return this.ask(String(dm.name || ""));
+    if (!u) return this.swap([this.signInSurface()]);
+    if (a.name === "cancelPending") {
+      this.pending = null;
+      return this.swap([this.answerSurface(this.t("cancelled")), this.firstSurface()]);
+    }
+    if (a.name === "confirmPending") return this.runPending();
 
     // targets are looked up from stored data, never trusted from the screen
     const stu = ctx.id ? this.student(ctx.id) : undefined;

@@ -1,9 +1,10 @@
 // Host page: connects the agent (agent.js) to the A2UI renderer and adds what a web page owns:
-// the demo "View as" switcher, tabs for the role, language, local storage and WhatsApp links.
-// In a real school the "View as" box is replaced by a login; the role then comes from the server.
+// sign-in memory, tabs for the signed-in role, the "Ask" bar (typing or the browser's speech
+// recognition), spoken replies, language, local storage and WhatsApp links.
 import { A2UIRenderer } from "./a2ui-renderer.js";
 import { SchoolAgent } from "./agent.js";
 import { DEMO_USERS, VIEWS } from "./school.js";
+import { EXAMPLES } from "./intent.js";
 
 const PREFIX = "schooldesk.";
 const store = {
@@ -31,12 +32,15 @@ const TABS = {
   child: { en: "My child", te: "నా పిల్లలు" },
   enquire: { en: "Admission", te: "అడ్మిషన్" },
 };
-const ROLE = { principal: { en: "Principal", te: "ప్రిన్సిపాల్" }, teacher: { en: "Teacher", te: "టీచర్" }, parent: { en: "Parent", te: "తల్లిదండ్రులు" } };
+const UI = {
+  en: { out: "Sign out", ph: "Type or say: “student B absent”, “fees”, “help”", phIn: "Type or say your name", nomic: "Speaking needs Chrome or Edge" },
+  te: { out: "లాగౌట్", ph: "టైప్ చేయండి లేదా చెప్పండి: “student B absent”, “fees”, “help”", phIn: "మీ పేరు టైప్ చేయండి లేదా చెప్పండి", nomic: "మాట్లాడటానికి Chrome లేదా Edge కావాలి" },
+};
 
 const $ = (id) => document.getElementById(id);
 const root = $("surfaces");
 let lang = store.get("lang", "en");
-let user = DEMO_USERS.find((u) => u.id === store.get("user", "u-pr")) || DEMO_USERS[0];
+let user = DEMO_USERS.find((u) => u.id === store.get("user", null)) || null;
 let view;
 let agent;
 let renderer;
@@ -52,12 +56,35 @@ const hostFunctions = {
   },
 };
 
+// Spoken replies (the browser's own voices; Telugu only where the device has a Telugu voice).
+function speak(textToSay) {
+  if (!textToSay || !("speechSynthesis" in window) || !store.get("talk", true)) return;
+  const u = new SpeechSynthesisUtterance(textToSay.slice(0, 300));
+  u.lang = lang === "te" ? "te-IN" : "en-IN";
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
 function apply(msgs) {
   for (const m of msgs) {
     const resp = renderer.process(m);
     if (resp?.version) renderer.log.push({ dir: "out", msg: resp });
   }
+  if (agent.user !== user) {
+    // signed in or out through the agent
+    user = agent.user;
+    store.set("user", user?.id ?? null);
+    view = user ? VIEWS[user.role][0] : undefined;
+    drawChrome();
+  }
+  if (user && agent.lastView && agent.lastView !== view && VIEWS[user.role].includes(agent.lastView)) {
+    view = agent.lastView;
+    drawChrome();
+  }
+  speak(agent.say);
+  agent.say = "";
   drawLog();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function onAction(msg, meta) {
@@ -65,21 +92,23 @@ function onAction(msg, meta) {
   drawName();
 }
 
-function drawTabs() {
-  $("tabs").innerHTML = VIEWS[user.role]
+function drawChrome() {
+  const L = UI[lang];
+  $("userBar").hidden = !user;
+  $("whoText").innerHTML = user ? `👤 <strong>${esc(user.name)}</strong>` : "";
+  $("outBtn").textContent = L.out;
+  $("askInput").placeholder = user ? `${lang === "te" ? "ఉదా:" : "e.g."} “${EXAMPLES[user.role][0]}”, “help”` : L.phIn;
+  $("tabs").hidden = !user;
+  $("tabs").innerHTML = !user ? "" : VIEWS[user.role]
     .map((v) => `<button type="button" data-view="${v}" class="${v === view ? "on" : ""}">${esc(TABS[v][lang])}</button>`)
     .join("");
   $("tabs").querySelectorAll("button").forEach((b) =>
     b.addEventListener("click", () => {
       view = b.dataset.view;
-      drawTabs();
+      drawChrome();
       apply(agent.open(view));
     }),
   );
-}
-function drawWho() {
-  $("whoLabel").textContent = lang === "te" ? "ఇలా చూడండి" : "View as";
-  $("who").innerHTML = DEMO_USERS.map((u) => `<option value="${u.id}" ${u.id === user.id ? "selected" : ""}>${esc(ROLE[u.role][lang])}: ${esc(u.name)}</option>`).join("");
 }
 function drawName() {
   $("schoolName").textContent = store.get("school", {}).name || "SchoolDesk";
@@ -89,9 +118,8 @@ function boot() {
   root.replaceChildren();
   agent = new SchoolAgent({ store, lang, user });
   renderer = new A2UIRenderer(root, { onAction, functions: hostFunctions, agentCallable: Object.keys(hostFunctions), locale: "en-IN" });
-  if (!VIEWS[user.role].includes(view)) view = VIEWS[user.role][0];
-  drawWho();
-  drawTabs();
+  if (user && !VIEWS[user.role].includes(view)) view = VIEWS[user.role][0];
+  drawChrome();
   apply(agent.open(view));
   document.documentElement.lang = lang;
   $("langBtn").textContent = lang === "en" ? "తెలుగు" : "English";
@@ -107,12 +135,46 @@ function drawLog() {
     .join("");
 }
 
-$("who").addEventListener("change", (e) => {
-  user = DEMO_USERS.find((u) => u.id === e.target.value) || DEMO_USERS[0];
-  store.set("user", user.id);
-  view = undefined;
-  boot();
+// ---------- Ask bar: typing ----------
+$("askForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const said = $("askInput").value.trim();
+  if (!said) return;
+  $("askInput").value = "";
+  apply(agent.ask(said));
 });
+
+// ---------- Ask bar: speaking (Web Speech API; Chrome/Edge send the audio to their speech service) ----------
+const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+if (!Rec) {
+  $("micBtn").title = UI[lang].nomic;
+  $("micBtn").addEventListener("click", () => alert(UI[lang].nomic));
+} else {
+  $("micBtn").addEventListener("click", () => {
+    if (rec) {
+      rec.stop();
+      return;
+    }
+    rec = new Rec();
+    rec.lang = lang === "te" ? "te-IN" : "en-IN";
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    $("micBtn").classList.add("on");
+    rec.onresult = (ev) => {
+      const r = ev.results[ev.results.length - 1];
+      $("askInput").value = r[0].transcript;
+      if (r.isFinal) $("askForm").requestSubmit();
+    };
+    rec.onend = rec.onerror = () => {
+      $("micBtn").classList.remove("on");
+      rec = null;
+    };
+    rec.start();
+  });
+}
+
+$("outBtn").onclick = () => apply(agent.ask("sign out"));
 $("langBtn").onclick = () => {
   lang = lang === "en" ? "te" : "en";
   store.set("lang", lang);
