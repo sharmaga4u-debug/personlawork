@@ -1,0 +1,62 @@
+/* Look of the A2UI basic catalog. Apps set --accent, --bg, --ink, --card, --line in their own CSS. */
+.a2-surface { display: block; margin: 0 0 16px; animation: a2in .18s ease-out; }
+@keyframes a2in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.a2-col { display: flex; flex-direction: column; gap: 12px; }
+.a2-row { display: flex; flex-direction: row; gap: 10px; flex-wrap: wrap; }
+.a2-row > .a2-text { min-width: 0; }
+.j-start { justify-content: flex-start; } .j-center { justify-content: center; } .j-end { justify-content: flex-end; }
+.j-spaceBetween { justify-content: space-between; } .j-spaceAround { justify-content: space-around; }
+.j-spaceEvenly { justify-content: space-evenly; } .j-stretch > * { flex: 1; }
+.a-start { align-items: flex-start; } .a-center { align-items: center; } .a-end { align-items: flex-end; } .a-stretch { align-items: stretch; }
+.a2-list { display: flex; flex-direction: column; gap: 8px; }
+.a2-list-horizontal { flex-direction: row; overflow-x: auto; }
+.a2-card { background: var(--card, #fff); border: 1px solid var(--line, #e3e6ea); border-radius: 14px; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.a2-text { line-height: 1.45; color: var(--ink, #1c2430); overflow-wrap: anywhere; }
+.a2-caption { font-size: .86rem; color: var(--muted, #5b6672); }
+.a2-h { display: block; font-weight: 700; line-height: 1.25; }
+.a2-h1 { font-size: 1.6rem; } .a2-h2 { font-size: 1.3rem; } .a2-h3 { font-size: 1.08rem; } .a2-h4, .a2-h5 { font-size: 1rem; }
+.a2-divider { border: 0; border-top: 1px solid var(--line, #e3e6ea); margin: 2px 0; width: 100%; }
+.a2-divider-vertical { border-top: 0; border-left: 1px solid var(--line, #e3e6ea); width: 0; align-self: stretch; }
+.a2-icon { display: inline-flex; width: 1.5em; justify-content: center; font-size: 1.15em; }
+.a2-img { max-width: 100%; border-radius: 10px; display: block; }
+.a2-img-icon { width: 28px; height: 28px; } .a2-img-avatar { width: 48px; height: 48px; border-radius: 50%; }
+.a2-img-smallFeature { width: 96px; height: 72px; } .a2-img-mediumFeature { width: 100%; max-height: 220px; }
+.a2-img-largeFeature, .a2-img-header { width: 100%; max-height: 320px; }
+.a2-btn-wrap { display: flex; flex-direction: column; gap: 4px; }
+.a2-btn { font: inherit; border-radius: 12px; padding: 12px 16px; min-height: 48px; cursor: pointer; border: 1px solid var(--line, #d5dae0); background: #fff; color: var(--ink, #1c2430); display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-align: left; }
+.a2-btn .a2-text { color: inherit; }
+.a2-btn-primary { background: var(--accent, #0f5c5c); border-color: var(--accent, #0f5c5c); color: #fff; }
+.a2-btn-borderless { border-color: transparent; background: transparent; color: var(--accent, #0f5c5c); }
+.a2-btn:disabled { opacity: .55; cursor: not-allowed; }
+.a2-btn:focus-visible, .a2-input:focus-visible, .a2-opt:focus-within, .a2-tab:focus-visible { outline: 3px solid var(--focus, #f2a900); outline-offset: 2px; }
+.a2-btn-wrap .a2-error:empty { display: none; }
+.a2-field { display: flex; flex-direction: column; gap: 6px; }
+.a2-label { font-weight: 600; font-size: .95rem; color: var(--ink, #1c2430); }
+.a2-input { font: inherit; padding: 11px 12px; border: 1px solid var(--line, #cfd5dc); border-radius: 10px; background: #fff; min-height: 44px; width: 100%; box-sizing: border-box; }
+textarea.a2-input { min-height: 96px; resize: vertical; }
+.a2-input[aria-invalid="true"] { border-color: #b42318; }
+.a2-error { color: #b42318; font-size: .85rem; min-height: 0; }
+.a2-check { display: flex; gap: 10px; align-items: center; min-height: 40px; cursor: pointer; }
+.a2-check input { width: 22px; height: 22px; accent-color: var(--accent, #0f5c5c); }
+.a2-choice { border: 0; padding: 0; margin: 0; min-width: 0; }
+.a2-choice legend { margin-bottom: 8px; padding: 0; }
+.a2-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.a2-chips .a2-opt { position: relative; display: inline-flex; align-items: center; padding: 9px 14px; min-height: 40px; box-sizing: border-box; border: 1px solid var(--line, #cfd5dc); border-radius: 999px; background: #fff; cursor: pointer; user-select: none; }
+.a2-chips .a2-opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.a2-chips .a2-opt.on { background: var(--accent-soft, #e3f1ef); border-color: var(--accent, #0f5c5c); color: var(--accent-ink, #0b4646); font-weight: 600; }
+.a2-checks .a2-options { flex-direction: column; }
+.a2-checks .a2-opt { display: flex; gap: 10px; align-items: center; min-height: 40px; }
+.a2-slider-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.a2-slider-val { font-weight: 700; font-size: 1.1rem; color: var(--accent, #0f5c5c); }
+.a2-slider input[type=range] { width: 100%; accent-color: var(--accent, #0f5c5c); height: 32px; }
+.a2-tabs { display: flex; flex-direction: column; gap: 12px; }
+.a2-tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line, #e3e6ea); overflow-x: auto; }
+.a2-tab { font: inherit; background: none; border: 0; padding: 10px 14px; cursor: pointer; border-bottom: 3px solid transparent; color: var(--muted, #5b6672); }
+.a2-tab[aria-selected="true"] { color: var(--accent, #0f5c5c); border-bottom-color: var(--accent, #0f5c5c); font-weight: 600; }
+.a2-modal { border: 0; border-radius: 16px; padding: 20px; max-width: min(560px, 92vw); }
+.a2-modal::backdrop { background: rgba(0,0,0,.4); }
+.a2-modal-close { float: right; border: 0; background: none; font-size: 1.2rem; cursor: pointer; }
+.a2-audio audio, .a2-video { width: 100%; }
+.a2-missing { min-height: 8px; }
+.a2-unknown { color: var(--muted, #5b6672); font-size: .8rem; }
+@media (prefers-reduced-motion: reduce) { .a2-surface { animation: none; } }

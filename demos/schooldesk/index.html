@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f6e5a">
+  <meta name="description" content="SchoolDesk: one school app with separate views for principal, teachers and parents: attendance, homework, notices, term fees and admission enquiries. Built on A2UI 1.0. Demo with sample data.">
+  <title>SchoolDesk: school app for principal, teachers and parents</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-icon.png">
+  <link rel="stylesheet" href="a2ui.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icons/icon-192.png" alt="" width="32" height="32">
+      <div><strong id="schoolName">SchoolDesk</strong><span class="tag">Demo · sample data</span></div>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="langBtn" class="chip" aria-label="Change language">తెలుగు</button>
+      <button type="button" id="logBtn" class="chip" aria-pressed="false" title="Show the A2UI JSON messages">{ } A2UI</button>
+    </div>
+  </header>
+
+  <div class="rolebar">
+    <label for="who" id="whoLabel">View as</label>
+    <select id="who"></select>
+  </div>
+
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+
+  <main>
+    <div id="surfaces" aria-live="polite"></div>
+    <aside id="logPanel" class="log" hidden>
+      <div class="log-head"><strong>A2UI v1.0 message stream</strong><span>newest first · in = agent → screen, out = screen → agent</span></div>
+      <ol id="log"></ol>
+    </aside>
+  </main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
