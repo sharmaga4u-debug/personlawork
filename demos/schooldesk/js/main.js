@@ -239,7 +239,7 @@ function syncDlg() {
   const p = $("aiProvider").value;
   $("aiBaseRow").hidden = p !== "openai";
   const help = PROVIDERS[p].keyHelp;
-  $("aiKeyHelp").innerHTML = help ? `Get a key: <a href="${esc(help)}" target="_blank" rel="noopener">${esc(help.replace(/^https:\/\//, ""))}</a>` : "For a local model (Ollama), use http://localhost:11434/v1 and leave the key empty.";
+  $("aiKeyHelp").innerHTML = help ? `Get a key: <a href="${esc(help)}" target="_blank" rel="noopener">${esc(help.replace(/^https:\/\//, ""))}</a>` : "Local model (Ollama): http://localhost:11434/v1, no key. Works only when SchoolDesk itself runs on that computer (browsers block websites from calling it).";
 }
 const readDlg = () => ({ provider: $("aiProvider").value, model: $("aiModel").value.trim(), base: $("aiBase").value.trim(), key: $("aiKey").value.trim() });
 $("aiProvider").addEventListener("change", () => {
