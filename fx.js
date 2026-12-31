@@ -439,12 +439,15 @@
        7. Whole project card opens its details
        ---------------------------------------------------------------------- */
     function initCardClicks() {
-        const grid = document.getElementById('portfolio-grid');
-        if (!grid || typeof openProjectModal !== 'function') return;
-        grid.addEventListener('click', (e) => {
-            if (e.target.closest('a, button')) return;
-            const card = e.target.closest('.project-card');
-            if (card) openProjectModal(card.dataset.project);
+        if (typeof openProjectModal !== 'function') return;
+        ['portfolio-grid', 'latest-grid'].forEach((id) => {
+            const grid = document.getElementById(id);
+            if (!grid) return;
+            grid.addEventListener('click', (e) => {
+                if (e.target.closest('a, button')) return;
+                const card = e.target.closest('.project-card');
+                if (card) openProjectModal(card.dataset.project);
+            });
         });
     }
 
@@ -580,10 +583,11 @@
 
         const items = [
             { group: 'Navigate', icon: 'ri-home-5-line', label: 'Home', run: goTo('#hero') },
-            { group: 'Navigate', icon: 'ri-user-smile-line', label: 'About — Why remote works', run: goTo('#about') },
+            { group: 'Navigate', icon: 'ri-sparkling-line', label: 'Latest work', run: goTo('#latest') },
+            { group: 'Navigate', icon: 'ri-apps-2-line', label: 'Projects', run: goTo('#projects') },
+            { group: 'Navigate', icon: 'ri-history-line', label: 'Build log', run: goTo('#buildlog') },
             { group: 'Navigate', icon: 'ri-cpu-line', label: 'Skills & Stack', run: goTo('#skills') },
-            { group: 'Navigate', icon: 'ri-briefcase-line', label: 'Portfolio', run: goTo('#projects') },
-            { group: 'Navigate', icon: 'ri-history-line', label: 'Experience', run: goTo('#experience') },
+            { group: 'Navigate', icon: 'ri-user-smile-line', label: 'About — Why remote works', run: goTo('#about') },
             { group: 'Navigate', icon: 'ri-mail-send-line', label: 'Contact', run: goTo('#contact') }
         ];
 

@@ -236,6 +236,26 @@ function initSkillsGrid() {
    5. Portfolio Filtering & Project Modal
    ========================================================================== */
 const projectDetails = {
+    "15": {
+        title: "Family Housie - Family Game for Smart TVs",
+        badge: "New · Smart TV",
+        img: "assets/shots/housie-tv.jpg",
+        liveUrl: "",
+        overview: "Housie (Tambola) for the whole family on the big screen. The TV calls each number, shows it large with its Telugu word and marks the board. Everyone joins by scanning the QR code and plays on their own phone. The server checks every claim, so nobody can claim a line they don't have, and the prize is family points, never money.",
+        metrics: [{ title: "Samsung & LG TVs", val: "2018+" }, { title: "Players per room", val: "40" }, { title: "Automated tests", val: "15/15" }],
+        stack: ["Node.js", "WebSockets", "esbuild", "Capacitor", "Android TV", "Tizen", "webOS"],
+        highlights: ["One TV screen built for older TV browsers (Chromium 53), checked by tests on every build.", "Remote-control arrow keys and the Back key work on Samsung and LG remotes.", "Android TV and LG apps built automatically; Samsung package ready to sign.", "English and Telugu, with a Telugu font bundled for TVs that have none."]
+    },
+    "16": {
+        title: "SchoolDesk - AI Dashboard and MCP Server",
+        badge: "Live demo · AI",
+        img: "",
+        liveUrl: "https://sharmaga4u-debug.github.io/personlawork/demos/schooldesk/",
+        overview: "SchoolDesk is a school front office with an AI briefing and an ask-anything dashboard. Its MCP server lets the same answers appear inside an AI chat: a principal asks about attendance or fees and gets a live dashboard card. To try it in Claude, add https://schooldesk-mcp-demo.onrender.com/mcp as a custom connector (sample data only, reset every 30 minutes; the first request can take a minute while the free server wakes up).",
+        metrics: [{ title: "Role-checked tools", val: "13" }, { title: "Roles", val: "3" }, { title: "Works with", val: "Any AI" }],
+        stack: ["MCP", "MCP Apps", "Node.js", "A2UI 1.0", "Gemini", "Claude"],
+        highlights: ["The numbers are computed by code; the AI only words them, and a check rejects any number it changes.", "Principal, teacher and parent each see only what their role allows, checked on every tool call.", "Works with Claude, Gemini or any OpenAI-compatible model; the school brings its own key or we manage it.", "Public demo with made-up sample data; never real children's data."]
+    },
     "11": {
         title: "Voice Studio - Telugu AI Voice-over",
         badge: "Prototype · AI Voice",
@@ -320,14 +340,14 @@ function initPortfolioFilters() {
         }
     });
 
-    grid.addEventListener('click', (e) => {
+    [grid, document.getElementById('latest-grid')].filter(Boolean).forEach((g) => g.addEventListener('click', (e) => {
         const btn = e.target.closest('.view-details-btn');
         if (btn) {
             const card = btn.closest('.project-card');
             const projId = card.dataset.project;
             openProjectModal(projId);
         }
-    });
+    }));
 }
 
 function openProjectModal(projId) {
@@ -509,9 +529,9 @@ function initTerminalCLI() {
 
     const commands = {
         'help': 'Available commands: <br> • <span class="text-amber">skills</span> - List core stack & framework experience<br> • <span class="text-amber">projects</span> - Display featured portfolio apps<br> • <span class="text-amber">hire</span> - Open remote contract request prompt<br> • <span class="text-amber">contact</span> - Show email & social links<br> • <span class="text-amber">whoami</span> - Display remote developer info<br> • <span class="text-amber">clear</span> - Clear terminal buffer',
-        'whoami': '<span class="text-cyan">Technical Lead & Full-Stack Architect</span> | Cognizant Technology Solutions<br>Location: Hyderabad, India (Open to Global Remote Roles)<br>13+ Years Engineering Exp. BFF Architecture, Next.js, React, Cybersecurity.',
+        'whoami': '<span class="text-cyan">Technical Lead & Full-Stack Architect</span> | Builder of my own AI and TV apps<br>Location: Hyderabad, India (Open to Global Remote Roles)<br>13+ Years Engineering Exp. BFF Architecture, Next.js, React, Cybersecurity.',
         'skills': '<b>Core Tech Stack:</b><br> • Frontend: ReactJS, Next.js, TypeScript, HTML5, CSS3, JavaScript<br> • Backend: Node.js, BFF Architecture, REST APIs<br> • Database: MySQL, Firebase<br> • Tools: Jira, Git, Agile, Tomcat Server<br> • Security: Chrome Web Store Threat Prevention, Cybersecurity Auditing',
-        'projects': '<b>Projects:</b><br> ✦ <span class="text-cyan">Kinnect</span> – my own encrypted family chat app, private beta (React/WebRTC/Capacitor)<br><b>Enterprise work:</b><br> 1. <span class="text-cyan">Fresenius Health Care Integration</span> – Enterprise Healthcare Platform (Next.js/AEM/BFF)<br> 2. <span class="text-cyan">Cybersecurity Initiative</span> – Chrome Extension Vulnerability Assessment',
+        'projects': '<b>My projects (newest first):</b><br> ✦ <span class="text-cyan">Family Housie</span> – family game for Android TV, Samsung and LG TVs<br> ✦ <span class="text-cyan">SchoolDesk</span> – AI school dashboard, also inside Claude via MCP<br> ✦ <span class="text-cyan">A2UI Lab</span> – 7 free apps on Google\'s A2UI 1.0<br> ✦ <span class="text-cyan">Voice Studio</span>, <span class="text-cyan">Front Desk</span>, <span class="text-cyan">Ooru Seva</span> – AI prototypes<br> ✦ <span class="text-cyan">Kinnect</span> – encrypted family chat, private beta',
         'contact': 'Email: <a href="mailto:sharma4uga@gmail.com" class="text-cyan">sharma4uga@gmail.com</a><br>Location: Hyderabad, India<br>LinkedIn: <a href="https://linkedin.com" target="_blank" class="text-cyan">linkedin.com/in/giresh-sharma</a>',
         'hire': '<span class="text-emerald">Ready to connect!</span> Reach out via the Standard Form above or email directly at <span class="text-cyan">sharma4uga@gmail.com</span>.'
     };
