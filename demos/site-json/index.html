@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SiteJSON — build a website from one JSON file</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; background: #0f172a; color: #e2e8f0; display: flex; flex-direction: column; font-size: 14px; }
+  .bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #111c33; border-bottom: 1px solid #1e2a44; flex-wrap: wrap; }
+  .bar h1 { font-size: 16px; margin: 0 8px 0 0; white-space: nowrap; }
+  .bar h1 span { color: #5eead4; }
+  .bar a.back { color: #94a3b8; text-decoration: none; font-size: 13px; }
+  button, select, .btn, input[type=text] { font: inherit; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 6px 11px; cursor: pointer; text-decoration: none; }
+  input[type=text] { cursor: text; width: 190px; }
+  button:hover, .btn:hover, select:hover { border-color: #5eead4; }
+  button.on { background: #134e4a; border-color: #5eead4; }
+  .spacer { flex: 1; }
+  .quick { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: #0c1527; border-bottom: 1px solid #1e2a44; flex-wrap: wrap; font-size: 13px; color: #94a3b8; }
+  .quick label { display: flex; align-items: center; gap: 6px; }
+  .quick input[type=color] { width: 34px; height: 28px; border: 1px solid #334155; border-radius: 6px; background: none; padding: 1px; cursor: pointer; }
+  .seg { display: inline-flex; border: 1px solid #334155; border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; padding: 5px 10px; }
+  main { flex: 1; display: grid; grid-template-columns: minmax(340px, 38%) 1fr; min-height: 0; }
+  .left { display: flex; flex-direction: column; border-right: 1px solid #1e2a44; min-height: 0; }
+  textarea { flex: 1; width: 100%; resize: none; border: 0; outline: 0; background: #0b1222; color: #d6e2f0; font: 13px/1.5 Consolas, "Cascadia Code", ui-monospace, monospace; padding: 14px; tab-size: 2; white-space: pre; }
+  .status { padding: 8px 12px; font-size: 12.5px; background: #0c1527; border-top: 1px solid #1e2a44; max-height: 30%; overflow: auto; }
+  .status.ok { color: #86efac; }
+  .status.err { color: #fca5a5; }
+  .status ul { margin: 4px 0 0; padding-left: 18px; color: #fcd34d; }
+  .right { display: flex; justify-content: center; background: #1e293b; min-height: 0; overflow: auto; padding: 0; }
+  iframe { border: 0; background: #fff; width: 100%; height: 100%; }
+  .phone iframe { width: 390px; border-left: 1px solid #334155; border-right: 1px solid #334155; }
+  .hint { font-size: 12px; color: #94a3b8; }
+  input[type=file] { display: none; }
+  @media (max-width: 820px) { main { grid-template-columns: 1fr; grid-template-rows: 45% 55%; } }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <a class="back" href="../">← A2UI Lab</a>
+    <h1>Site<span>JSON</span> builder</h1>
+    <select id="example" title="Load an example">
+      <option value="examples/school/site.json">Example: School</option>
+      <option value="examples/cafe/site.json">Example: Café</option>
+    </select>
+    <button id="openFolder" title="Pick a folder that has site.json and its images">Open folder…</button>
+    <button id="openFile" title="Open just a JSON file (images show as missing)">Open JSON…</button>
+    <input type="file" id="folderInput" webkitdirectory directory multiple>
+    <input type="file" id="fileInput" accept=".json,application/json">
+    <button id="format">Format</button>
+    <button id="download">Download JSON</button>
+    <a class="btn" id="full" href="view.html" target="_blank" rel="noopener">Open full page ↗</a>
+    <a class="btn" href="reference.html" target="_blank" rel="noopener">JSON reference</a>
+    <span class="spacer"></span>
+    <div class="seg" role="group" aria-label="Preview width">
+      <button id="desk" class="on">Desktop</button><button id="phone">Phone</button>
+    </div>
+  </div>
+
+  <div class="quick">
+    <strong style="color:#e2e8f0">Quick edits</strong> (these change the JSON on the left):
+    <label>Name <input type="text" id="qName" maxlength="60"></label>
+    <label>Logo
+      <span class="seg"><button data-pos="left">Left</button><button data-pos="center">Centre</button><button data-pos="right">Right</button></span>
+    </label>
+    <label>Primary <input type="color" id="qPrimary"></label>
+    <label>Accent <input type="color" id="qAccent"></label>
+    <label>Corners <input type="range" id="qRadius" min="0" max="32" step="2"></label>
+  </div>
+
+  <main>
+    <div class="left">
+      <textarea id="json" spellcheck="false" aria-label="Site JSON"></textarea>
+      <div class="status" id="status">Loading…</div>
+    </div>
+    <div class="right" id="right">
+      <iframe id="preview" src="view.html?embed=1" title="Preview"></iframe>
+    </div>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var ta = $("json"), frame = $("preview"), status = $("status");
+  var source = { kind: "example", baseUrl: new URL($("example").value, location.href).href, files: null, label: "" };
+  var ready = false, timer = null, blobUrls = [];
+
+  function setStatus(cls, msg, list) {
+    status.className = "status " + cls;
+    status.textContent = msg;
+    if (list && list.length) {
+      var ul = document.createElement("ul");
+      list.forEach(function (w) { var li = document.createElement("li"); li.textContent = w; ul.appendChild(li); });
+      status.appendChild(ul);
+    }
+  }
+
+  function parse() {
+    try { return { config: JSON.parse(ta.value) }; }
+    catch (e) {
+      var m = /position (\d+)/.exec(e.message), where = "";
+      if (m) { var before = ta.value.slice(0, +m[1]); where = " (line " + (before.split("\n").length) + ")"; }
+      return { error: e.message + where };
+    }
+  }
+
+  function send() {
+    if (!ready) return;
+    var p = parse();
+    if (p.error) { setStatus("err", "JSON error: " + p.error); return; }
+    frame.contentWindow.postMessage({ type: "sj-render", config: p.config, baseUrl: source.baseUrl, files: source.files }, location.origin);
+    syncQuick(p.config);
+  }
+
+  function later() { clearTimeout(timer); timer = setTimeout(send, 450); }
+
+  window.addEventListener("message", function (e) {
+    if (e.origin !== location.origin || !e.data) return;
+    if (e.data.type === "sj-ready") { ready = true; send(); }
+    if (e.data.type === "sj-warnings") {
+      var w = e.data.warnings || [];
+      var where = source.kind === "example" ? "Example" : source.label;
+      setStatus(w.length ? "err" : "ok", (w.length ? "Built with " + w.length + " warning(s)" : "Built OK") + " · " + where, w);
+    }
+  });
+
+  function loadExample(path) {
+    fetch(path, { cache: "no-cache" }).then(function (r) { return r.text(); }).then(function (t) {
+      freeBlobs();
+      source = { kind: "example", baseUrl: new URL(path, location.href).href, files: null, label: path };
+      ta.value = t;
+      $("full").href = "view.html?config=" + encodeURIComponent(path);
+      $("full").style.display = "";
+      send();
+    }).catch(function () { setStatus("err", "Could not load " + path); });
+  }
+
+  function freeBlobs() { blobUrls.forEach(function (u) { URL.revokeObjectURL(u); }); blobUrls = []; }
+
+  $("example").addEventListener("change", function () { loadExample(this.value); });
+  ta.addEventListener("input", later);
+  ta.addEventListener("keydown", function (e) {
+    if (e.key === "Tab") { e.preventDefault(); var s = ta.selectionStart; ta.setRangeText("  ", s, ta.selectionEnd, "end"); later(); }
+  });
+
+  $("format").addEventListener("click", function () {
+    var p = parse(); if (p.error) { setStatus("err", "JSON error: " + p.error); return; }
+    ta.value = JSON.stringify(p.config, null, 2); send();
+  });
+  $("download").addEventListener("click", function () {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([ta.value], { type: "application/json" }));
+    a.download = "site.json"; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+
+  // Open a folder: site.json plus its images, logos, backgrounds and fonts. Files stay in this browser.
+  $("openFolder").addEventListener("click", function () { $("folderInput").click(); });
+  $("folderInput").addEventListener("change", function () {
+    var all = Array.prototype.slice.call(this.files || []);
+    this.value = "";
+    if (!all.length) return;
+    var jsons = all.filter(function (f) { return /\.json$/i.test(f.name); })
+      .sort(function (a, b) {
+        var an = a.name.toLowerCase() === "site.json" ? 0 : 1, bn = b.name.toLowerCase() === "site.json" ? 0 : 1;
+        return an - bn || a.webkitRelativePath.split("/").length - b.webkitRelativePath.split("/").length;
+      });
+    if (!jsons.length) { setStatus("err", "No .json file in that folder. Put site.json at the top of the folder."); return; }
+    var jf = jsons[0], rp = jf.webkitRelativePath || jf.name;
+    var dir = rp.slice(0, rp.lastIndexOf("/") + 1);
+    freeBlobs();
+    var files = new Map();
+    all.forEach(function (f) {
+      var p = f.webkitRelativePath || f.name;
+      if (p.indexOf(dir) !== 0) return;
+      if (!/\.(png|jpe?g|gif|webp|svg|avif|ico|woff2?|ttf|otf)$/i.test(f.name)) return;
+      var u = URL.createObjectURL(f); blobUrls.push(u);
+      files.set(p.slice(dir.length), u);
+    });
+    jf.text().then(function (t) {
+      source = { kind: "folder", baseUrl: location.href, files: files, label: "folder " + rp + " (" + files.size + " files)" };
+      ta.value = t;
+      $("full").style.display = "none";
+      send();
+    });
+  });
+
+  $("openFile").addEventListener("click", function () { $("fileInput").click(); });
+  $("fileInput").addEventListener("change", function () {
+    var f = this.files && this.files[0]; this.value = "";
+    if (!f) return;
+    f.text().then(function (t) {
+      freeBlobs();
+      source = { kind: "file", baseUrl: location.href, files: new Map(), label: f.name + " (open the folder to include images)" };
+      ta.value = t;
+      $("full").style.display = "none";
+      send();
+    });
+  });
+
+  // Device width
+  $("desk").addEventListener("click", function () { $("right").classList.remove("phone"); this.classList.add("on"); $("phone").classList.remove("on"); });
+  $("phone").addEventListener("click", function () { $("right").classList.add("phone"); this.classList.add("on"); $("desk").classList.remove("on"); });
+
+  // Quick edits: change the JSON text, then rebuild.
+  function edit(fn) {
+    var p = parse(); if (p.error) { setStatus("err", "Fix the JSON first: " + p.error); return; }
+    fn(p.config);
+    ta.value = JSON.stringify(p.config, null, 2);
+    send();
+  }
+  function obj(o, k) { if (!o[k] || typeof o[k] !== "object") o[k] = {}; return o[k]; }
+  function syncQuick(c) {
+    var site = c.site || {}, theme = c.theme || {}, col = theme.colors || {};
+    if (document.activeElement !== $("qName")) $("qName").value = site.name || "";
+    if (/^#[0-9a-f]{6}$/i.test(col.primary || "")) $("qPrimary").value = col.primary;
+    if (/^#[0-9a-f]{6}$/i.test(col.accent || "")) $("qAccent").value = col.accent;
+    $("qRadius").value = typeof theme.radius === "number" ? theme.radius : 10;
+    var pos = (c.header && c.header.logo && c.header.logo.position) || "left";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-pos]"), function (b) { b.classList.toggle("on", b.getAttribute("data-pos") === pos); });
+  }
+  $("qName").addEventListener("input", function () { var v = this.value; edit(function (c) { obj(c, "site").name = v; }); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pos]"), function (b) {
+    b.addEventListener("click", function () {
+      var pos = b.getAttribute("data-pos");
+      edit(function (c) { var h = obj(c, "header"); var l = h.logo; if (typeof l === "string") l = h.logo = { src: l }; obj(h, "logo").position = pos; });
+    });
+  });
+  $("qPrimary").addEventListener("input", function () { var v = this.value; edit(function (c) { obj(obj(c, "theme"), "colors").primary = v; }); });
+  $("qAccent").addEventListener("input", function () { var v = this.value; edit(function (c) { obj(obj(c, "theme"), "colors").accent = v; }); });
+  $("qRadius").addEventListener("input", function () { var v = +this.value; edit(function (c) { obj(c, "theme").radius = v; }); });
+
+  loadExample($("example").value);
+})();
+</script>
+</body>
+</html>

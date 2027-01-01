@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loading…</title>
+<link rel="stylesheet" href="sitejson.css">
+<script src="sitejson.js"></script>
+</head>
+<body>
+<div id="site"></div>
+<script>
+(function () {
+  "use strict";
+  var root = document.getElementById("site");
+  var qs = new URLSearchParams(location.search);
+
+  // Builder mode: the builder page sends the JSON (and opened folder files) by postMessage.
+  if (qs.get("embed")) {
+    window.addEventListener("message", function (e) {
+      if (e.origin !== location.origin || !e.data || e.data.type !== "sj-render") return;
+      var res;
+      try {
+        res = SiteJSON.render(e.data.config, { root: root, baseUrl: e.data.baseUrl, files: e.data.files || null });
+      } catch (err) {
+        SiteJSON.showError(root, String(err && err.message || err));
+        res = { warnings: [String(err && err.message || err)] };
+      }
+      setTimeout(function () { parent.postMessage({ type: "sj-warnings", warnings: res.warnings }, location.origin); }, 400);
+    });
+    parent.postMessage({ type: "sj-ready" }, location.origin);
+    return;
+  }
+
+  // Normal mode: view.html?config=examples/school/site.json  (only JSON files on this same site)
+  var cfg = qs.get("config") || "examples/school/site.json";
+  var url;
+  try { url = new URL(cfg, location.href); } catch (e) { url = null; }
+  if (!url || url.origin !== location.origin || !/\.json$/i.test(url.pathname)) {
+    SiteJSON.showError(root, "config must be a .json file on this same site, for example:\nview.html?config=examples/school/site.json");
+    return;
+  }
+  fetch(url.href, { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error("Could not read " + cfg + " (HTTP " + r.status + ")"); return r.text(); })
+    .then(function (t) {
+      var config;
+      try { config = JSON.parse(t); } catch (e) { throw new Error(cfg + " is not valid JSON:\n" + e.message); }
+      var res = SiteJSON.render(config, { root: root, baseUrl: url.href });
+      if (res.warnings.length && window.console) console.warn("SiteJSON warnings:\n" + res.warnings.join("\n"));
+    })
+    .catch(function (e) { SiteJSON.showError(root, e.message); });
+})();
+</script>
+</body>
+</html>

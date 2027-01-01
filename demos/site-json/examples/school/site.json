@@ -1,0 +1,183 @@
+{
+  "site": {
+    "name": "Sunrise Demo School",
+    "tagline": "Nursery to Class 10 · State Board",
+    "title": "Sunrise Demo School — sample website built from JSON",
+    "favicon": "logo.svg",
+    "lang": "en"
+  },
+
+  "paths": {
+    "base": "assets",
+    "logos": "logos",
+    "images": "images",
+    "backgrounds": "backgrounds",
+    "fonts": "fonts"
+  },
+
+  "theme": {
+    "colors": {
+      "primary": "#1f4e8c",
+      "accent": "#f2b134",
+      "text": "#1c2430",
+      "heading": "#12305a",
+      "muted": "#5b6677",
+      "background": "#ffffff",
+      "surface": "#ffffff",
+      "soft": "#f3f6fb",
+      "footer": "#10233f",
+      "on-footer": "#dbe4f0"
+    },
+    "fonts": {
+      "heading": "Georgia, 'Times New Roman', serif",
+      "body": "'Segoe UI', Roboto, Arial, sans-serif",
+      "size": 16
+    },
+    "radius": 12,
+    "maxWidth": 1140,
+    "sectionPadding": 76,
+    "headerHeight": 78
+  },
+
+  "header": {
+    "sticky": true,
+    "background": "surface",
+    "logo": { "src": "logo.svg", "position": "left", "width": 52, "height": 52, "alt": "School crest" },
+    "showName": true,
+    "showTagline": true,
+    "nameStyle": { "color": "heading", "fontSize": 20 },
+    "menu": [
+      { "label": "About", "href": "#about" },
+      { "label": "Academics", "href": "#academics" },
+      { "label": "Notices", "href": "#notices" },
+      { "label": "Gallery", "href": "#gallery" },
+      { "label": "Contact", "href": "#admissions" }
+    ],
+    "button": { "label": "Parent login", "href": "../schooldesk/", "variant": "primary" }
+  },
+
+  "sections": [
+    {
+      "type": "hero",
+      "id": "home",
+      "backgroundImage": "hero.svg",
+      "overlay": "rgba(10, 30, 60, 0.55)",
+      "color": "#ffffff",
+      "height": 560,
+      "align": "left",
+      "eyebrow": "Admissions open · sample",
+      "title": "Learning with care, growing with confidence",
+      "titleStyle": { "color": "#ffffff", "maxWidth": "14ch" },
+      "subtitle": "Small classes, caring teachers and a safe campus. This whole page is built from one JSON file.",
+      "buttons": [
+        { "label": "Enquire for admission", "href": "#admissions", "variant": "accent" },
+        { "label": "Take a tour", "href": "#gallery", "variant": "light" }
+      ]
+    },
+    {
+      "type": "stats",
+      "background": "soft",
+      "padding": 40,
+      "items": [
+        { "value": "25+", "label": "Years of teaching (sample)" },
+        { "value": "850", "label": "Students (sample)" },
+        { "value": "40", "label": "Teachers (sample)" },
+        { "value": "1:25", "label": "Teacher to student (sample)" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "about",
+      "eyebrow": "From the Principal",
+      "title": "Every child is known by name",
+      "text": [
+        "We keep classes small so teachers know each child well. Parents hear from us regularly, not only at report-card time.",
+        "This is sample text. Your principal's own message goes here."
+      ],
+      "signature": "— The Principal",
+      "image": { "src": "classroom.svg", "alt": "Classroom" },
+      "imagePosition": "right"
+    },
+    {
+      "type": "cards",
+      "id": "academics",
+      "title": "Classes we offer",
+      "subtitle": "Sample programs. Change the titles, icons and text in the JSON.",
+      "columns": 3,
+      "background": "soft",
+      "items": [
+        { "icon": "🧸", "title": "Pre-primary", "text": "Nursery, LKG and UKG. Learning through play, stories and songs." },
+        { "icon": "📘", "title": "Primary", "text": "Classes 1 to 5. Strong reading, writing and maths foundations." },
+        { "icon": "🔬", "title": "High school", "text": "Classes 6 to 10. Science labs, computers and board exam preparation." }
+      ]
+    },
+    {
+      "type": "cards",
+      "title": "Facilities",
+      "columns": 3,
+      "items": [
+        { "image": "lab.svg", "title": "Science lab", "text": "Hands-on experiments for every class." },
+        { "image": "library.svg", "title": "Library", "text": "Books in English, Telugu and Hindi." },
+        { "image": "sports.svg", "title": "Playground", "text": "Games period every day." }
+      ]
+    },
+    {
+      "type": "list",
+      "id": "notices",
+      "title": "Notice board",
+      "background": "soft",
+      "maxWidth": "820px",
+      "items": [
+        { "date": "10 Jan", "title": "Sankranti holidays", "text": "School closed from 13 to 16 January (sample notice)." },
+        { "date": "20 Jan", "title": "Parent-teacher meeting", "text": "Classes 6 to 10, 10 am to 1 pm (sample notice)." },
+        { "date": "26 Jan", "title": "Republic Day celebrations", "text": "Flag hoisting at 8:30 am. Parents welcome (sample notice)." }
+      ]
+    },
+    {
+      "type": "gallery",
+      "id": "gallery",
+      "title": "Life at school",
+      "columns": 3,
+      "imageHeight": 210,
+      "images": [
+        { "src": "classroom.svg", "caption": "Classroom" },
+        { "src": "lab.svg", "caption": "Science lab" },
+        { "src": "library.svg", "caption": "Library" },
+        { "src": "sports.svg", "caption": "Sports day" },
+        { "src": "annual-day.jpg", "caption": "This file does not exist, to show the missing-image box" },
+        { "src": "classroom.svg", "caption": "Art class" }
+      ]
+    },
+    {
+      "type": "form",
+      "id": "admissions",
+      "title": "Admission enquiry",
+      "subtitle": "Demo form: nothing is sent anywhere.",
+      "background": "soft",
+      "fields": [
+        { "name": "parent", "label": "Parent name", "required": true },
+        { "name": "phone", "label": "Phone", "type": "tel", "required": true },
+        { "name": "child", "label": "Child's name" },
+        { "name": "class", "label": "Class", "type": "select", "options": ["Nursery", "LKG", "UKG", "Class 1", "Class 2", "Class 3", "Class 4", "Class 5", "Class 6", "Class 7", "Class 8", "Class 9", "Class 10"] },
+        { "name": "message", "label": "Message", "type": "textarea" }
+      ],
+      "submitLabel": "Send enquiry",
+      "successMessage": "Thank you! The school office would call you back. (Demo: nothing was sent.)"
+    }
+  ],
+
+  "footer": {
+    "logo": { "src": "logo.svg", "width": 48, "height": 48 },
+    "text": "Learning with care, growing with confidence.",
+    "columns": [
+      { "title": "Visit", "lines": ["School Road, Your Town", "Telangana 500000", "Mon to Sat, 8:30 am to 3:30 pm"] },
+      { "title": "Contact", "lines": ["+91 00000 00000", "office@yourschool.example"] },
+      { "title": "Links", "links": [
+        { "label": "Admissions", "href": "#admissions" },
+        { "label": "Notices", "href": "#notices" },
+        { "label": "Parent login", "href": "../schooldesk/" }
+      ] }
+    ],
+    "copyright": "Sample website · all content is for demonstration"
+  }
+}

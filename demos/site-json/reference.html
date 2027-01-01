@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SiteJSON — JSON reference</title>
+<style>
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: #1c2430; max-width: 920px; margin: 0 auto; padding: 32px 22px 80px; line-height: 1.6; }
+  h1 { margin-bottom: 4px; } h2 { margin-top: 2.2em; border-bottom: 1px solid #e5e9f0; padding-bottom: 6px; }
+  code, pre { font-family: Consolas, ui-monospace, monospace; font-size: 13px; }
+  code { background: #f1f4f8; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 14px 16px; border-radius: 10px; overflow: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 10px 0; }
+  th, td { text-align: left; border-bottom: 1px solid #e5e9f0; padding: 7px 8px; vertical-align: top; }
+  th { background: #f7f9fc; }
+  td:first-child { white-space: nowrap; font-family: Consolas, monospace; font-size: 13px; }
+  .note { background: #ecfdf5; border-radius: 10px; padding: 12px 16px; }
+  .warn { background: #fffbeb; border-radius: 10px; padding: 12px 16px; }
+  a { color: #0f766e; }
+</style>
+</head>
+<body>
+<p><a href="./">← Back to the builder</a></p>
+<h1>SiteJSON reference</h1>
+<p>One JSON file describes the whole page: the site name, logo and its position, colours, fonts, sizes, every section, and the folders the images come from. Open the page with <code>view.html?config=path/to/site.json</code>, or paste or open the JSON in the builder.</p>
+
+<h2>Top level</h2>
+<pre>{
+  "site":     { ... },   // name, tagline, tab title, favicon, language
+  "paths":    { ... },   // folders for logos, images, backgrounds, fonts
+  "theme":    { ... },   // colours, fonts, sizes
+  "header":   { ... },   // logo, logo position, menu, button
+  "sections": [ ... ],   // the page, top to bottom
+  "footer":   { ... }
+}</pre>
+
+<h2>site</h2>
+<table>
+<tr><th>Key</th><th>What it does</th></tr>
+<tr><td>name</td><td>Site name, shown next to the logo and in the footer.</td></tr>
+<tr><td>tagline</td><td>Short line under the name (shown when <code>header.showTagline</code> is true).</td></tr>
+<tr><td>title</td><td>Browser tab title. Defaults to <code>name</code>.</td></tr>
+<tr><td>favicon</td><td>Tab icon file, read from the <code>logos</code> folder.</td></tr>
+<tr><td>lang</td><td>Page language, for example <code>"en"</code> or <code>"te"</code>.</td></tr>
+</table>
+
+<h2>paths: where files are read from</h2>
+<pre>"paths": { "base": "assets", "logos": "logos", "images": "images", "backgrounds": "backgrounds", "fonts": "fonts" }</pre>
+<table>
+<tr><th>You write</th><th>File that is read</th></tr>
+<tr><td>"logo.svg" (logo)</td><td><code>base/logos/logo.svg</code>. A bare file name uses the folder for its kind: logos for <code>header.logo</code>, <code>footer.logo</code> and <code>favicon</code>; backgrounds for <code>backgroundImage</code>; fonts for font files; images for everything else.</td></tr>
+<tr><td>{"src": "x.png", "folder": "logos"}</td><td>Pick the folder yourself: <code>base/logos/x.png</code>. Any key you add to <code>paths</code> can be used as a folder.</td></tr>
+<tr><td>"team/ravi.jpg"</td><td>A path with a slash is read from <code>base</code>: <code>base/team/ravi.jpg</code>.</td></tr>
+<tr><td>"./x.png" or "../x.png"</td><td>Read from the folder of the JSON file itself.</td></tr>
+</table>
+<p class="warn">Files are read <b>only</b> from relative paths in the JSON, inside the same site (or the folder opened in the builder). Full web addresses (<code>https://…</code>) and absolute paths are refused. A file that cannot be found shows as a yellow box with its path, so you can see what to fix.</p>
+
+<h2>theme</h2>
+<table>
+<tr><th>Key</th><th>What it does</th></tr>
+<tr><td>colors</td><td>Any names you like. <code>primary</code>, <code>accent</code>, <code>text</code>, <code>heading</code>, <code>muted</code>, <code>background</code>, <code>surface</code>, <code>footer</code>, <code>on-footer</code>, <code>on-primary</code> and <code>on-accent</code> are used by the built-in styles. Anywhere else a colour is asked for, you can write a colour name from this list instead of a code, for example <code>"background": "soft"</code>.</td></tr>
+<tr><td>fonts.heading / fonts.body</td><td>Font families, as in CSS: <code>"Georgia, serif"</code>.</td></tr>
+<tr><td>fonts.size</td><td>Base text size, for example <code>16</code> (pixels) or <code>"1.05rem"</code>.</td></tr>
+<tr><td>fonts.files</td><td>Your own font files: <code>[{"family": "Mandali", "src": "Mandali.woff2", "weight": 400}]</code>, read from the <code>fonts</code> folder.</td></tr>
+<tr><td>fonts.import</td><td>Optional Google Fonts link (must start with <code>https://fonts.googleapis.com/</code>).</td></tr>
+<tr><td>radius</td><td>Corner roundness for cards, buttons and images.</td></tr>
+<tr><td>maxWidth</td><td>Width of the content column.</td></tr>
+<tr><td>gutter</td><td>Space at the left and right edges.</td></tr>
+<tr><td>sectionPadding</td><td>Space above and below each section.</td></tr>
+<tr><td>headerHeight</td><td>Height of the header bar.</td></tr>
+</table>
+<p>Numbers mean pixels. Strings are used as written, so <code>"80vh"</code>, <code>"2rem"</code> and <code>"60%"</code> all work.</p>
+
+<h2>header</h2>
+<table>
+<tr><th>Key</th><th>What it does</th></tr>
+<tr><td>logo</td><td><code>{"src": "logo.svg", "position": "left" | "center" | "right", "width": 52, "height": 52, "alt": "…", "style": {…}}</code></td></tr>
+<tr><td>showName / showTagline</td><td>Show the site name and tagline next to the logo (name shows unless set to false).</td></tr>
+<tr><td>nameStyle</td><td>Style for the name, for example <code>{"fontSize": 22, "color": "primary"}</code>.</td></tr>
+<tr><td>menu</td><td><code>[{"label": "About", "href": "#about"}]</code>. <code>#about</code> jumps to the section with <code>"id": "about"</code>.</td></tr>
+<tr><td>button</td><td>One button at the end of the menu: <code>{"label", "href", "variant"}</code>.</td></tr>
+<tr><td>sticky</td><td>Header stays on top while scrolling (default true).</td></tr>
+<tr><td>background, color, height, style</td><td>Header colours, height and any extra style.</td></tr>
+</table>
+
+<h2>sections</h2>
+<p>Every section can have these keys:</p>
+<table>
+<tr><th>Key</th><th>What it does</th></tr>
+<tr><td>type</td><td><code>hero</code>, <code>text</code>, <code>cards</code>, <code>stats</code>, <code>gallery</code>, <code>list</code>, <code>form</code>, <code>cta</code>, <code>image</code>, <code>divider</code>, <code>spacer</code></td></tr>
+<tr><td>id</td><td>Name used by menu links (<code>#id</code>).</td></tr>
+<tr><td>eyebrow, title, subtitle</td><td>Small label, heading and line below it. <code>titleStyle</code> and <code>subtitleStyle</code> style them.</td></tr>
+<tr><td>align</td><td><code>left</code>, <code>center</code> or <code>right</code>.</td></tr>
+<tr><td>background, color</td><td>Section colours (a colour name from the theme, a code, or a CSS gradient).</td></tr>
+<tr><td>backgroundImage, overlay</td><td>Background picture from the backgrounds folder, and a colour laid over it, for example <code>"rgba(0,0,0,.5)"</code>.</td></tr>
+<tr><td>padding</td><td>Space above and below this section.</td></tr>
+<tr><td>fullWidth</td><td>true = content uses the full screen width.</td></tr>
+<tr><td>hidden</td><td>true = section is kept in the JSON but not shown.</td></tr>
+<tr><td>style</td><td>Any extra style (see Styles below).</td></tr>
+</table>
+<table>
+<tr><th>Type</th><th>Its own keys</th></tr>
+<tr><td>hero</td><td><code>title</code>, <code>subtitle</code>, <code>text</code>, <code>buttons</code>, <code>height</code>, <code>image</code> (makes it two columns), <code>imagePosition</code> (left/right)</td></tr>
+<tr><td>text</td><td><code>text</code> (a string, or a list of paragraphs), <code>image</code>, <code>imagePosition</code>, <code>imageWidth</code> (for example <code>"1.2fr"</code>), <code>signature</code>, <code>buttons</code>, <code>textStyle</code></td></tr>
+<tr><td>cards</td><td><code>columns</code>, <code>gap</code>, <code>cardStyle</code>, <code>items: [{icon, image, title, text, link: {label, href}, style}]</code></td></tr>
+<tr><td>stats</td><td><code>items: [{value, label}]</code>, <code>valueStyle</code>, <code>labelStyle</code>, <code>columns</code></td></tr>
+<tr><td>gallery</td><td><code>images: [{src, caption}]</code> (or plain file names), <code>columns</code>, <code>imageHeight</code></td></tr>
+<tr><td>list</td><td><code>items: [{date, title, text}]</code>, <code>maxWidth</code>. Good for notices and events.</td></tr>
+<tr><td>form</td><td><code>fields: [{name, label, type, options, required, placeholder, wide}]</code>. Types: text, email, tel, number, date, select, textarea. <code>submitLabel</code>, <code>successMessage</code>, <code>buttonStyle</code>. Demo only: nothing is sent.</td></tr>
+<tr><td>cta</td><td><code>title</code>, <code>text</code>, <code>buttons</code></td></tr>
+<tr><td>image</td><td>One wide picture: <code>image</code>, <code>imageAlt</code></td></tr>
+<tr><td>spacer</td><td><code>height</code></td></tr>
+</table>
+<p>Buttons: <code>{"label": "Apply", "href": "#form", "variant": "primary" | "outline" | "light" | "accent", "newTab": false, "style": {…}}</code>. Links may be <code>#section</code>, a relative page, <code>https://</code>, <code>mailto:</code> or <code>tel:</code>. Relative links are read from the page's address, not from the JSON's folder.</p>
+
+<h2>footer</h2>
+<table>
+<tr><th>Key</th><th>What it does</th></tr>
+<tr><td>logo, showName, text</td><td>Left column: logo, site name and a short line.</td></tr>
+<tr><td>columns</td><td><code>[{"title": "Visit", "lines": ["…"], "links": [{"label", "href"}]}]</code></td></tr>
+<tr><td>copyright</td><td>Bottom line. Defaults to © year + site name. <code>""</code> hides it.</td></tr>
+<tr><td>background, color, style</td><td>Footer colours and style.</td></tr>
+</table>
+
+<h2>Styles</h2>
+<p>Any <code>style</code> object uses CSS names written in camelCase. Numbers mean pixels for sizes.</p>
+<pre>"style": { "width": 420, "height": "60vh", "color": "primary", "fontFamily": "Georgia, serif",
+           "fontSize": 18, "textAlign": "center", "borderRadius": 20, "backgroundImage": "pattern.svg" }</pre>
+<p>Allowed: <span id="props"></span>.</p>
+<p class="note">Anything the builder can't use (unknown key, missing file, refused value) appears as a warning under the editor, and the rest of the page still builds.</p>
+
+<script src="sitejson.js"></script>
+<script>document.getElementById("props").textContent = SiteJSON.styleProps.join(", ");</script>
+</body>
+</html>

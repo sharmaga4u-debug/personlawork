@@ -1,0 +1,62 @@
+{
+  "site": { "name": "Chai Corner", "tagline": "Sample café website", "title": "Chai Corner — sample site built from JSON", "favicon": "logo.svg" },
+
+  "paths": { "base": "media", "logos": "brand", "images": "photos", "backgrounds": "bg" },
+
+  "theme": {
+    "colors": {
+      "primary": "#9a3412", "accent": "#fbbf24", "text": "#2b1d14", "heading": "#5a1e0b",
+      "muted": "#7c6656", "background": "#fffaf3", "surface": "#ffffff", "cream": "#fdf0dc",
+      "footer": "#2b1d14", "on-footer": "#f6e7d3"
+    },
+    "fonts": { "heading": "'Palatino Linotype', 'Book Antiqua', Palatino, serif", "body": "Verdana, Geneva, sans-serif", "size": 15 },
+    "radius": 24, "maxWidth": 1040, "sectionPadding": 64, "headerHeight": 90
+  },
+
+  "header": {
+    "sticky": false,
+    "background": "cream",
+    "logo": { "src": "logo.svg", "position": "center", "width": 70, "height": 70 },
+    "showName": true,
+    "nameStyle": { "fontSize": 28, "color": "heading", "letterSpacing": 1 },
+    "menu": [
+      { "label": "Menu", "href": "#menu" },
+      { "label": "Our place", "href": "#place" },
+      { "label": "Find us", "href": "#contact" }
+    ]
+  },
+
+  "sections": [
+    {
+      "type": "hero", "backgroundImage": "hero.svg", "height": 480, "align": "center",
+      "title": "Fresh chai, every morning", "titleStyle": { "color": "heading" },
+      "subtitle": "A sample page: the logo sits in the centre and every colour, font and picture comes from site.json.",
+      "buttons": [ { "label": "See the menu", "href": "#menu" }, { "label": "Find us", "href": "#contact", "variant": "outline" } ]
+    },
+    {
+      "type": "cards", "id": "menu", "title": "On the menu", "subtitle": "Sample items and prices are placeholders.", "columns": 2,
+      "cardStyle": { "background": "cream", "boxShadow": "none" },
+      "items": [
+        { "image": "tea.svg", "title": "Masala chai", "text": "Ginger, cardamom and fresh milk. ₹00 (sample)" },
+        { "image": "snack.svg", "title": "Evening snacks", "text": "Samosa and biscuits with your tea. ₹00 (sample)" }
+      ]
+    },
+    {
+      "type": "text", "id": "place", "title": "Our place", "image": "interior.svg", "imagePosition": "left", "imageWidth": "1.2fr",
+      "text": "A small, friendly corner to sit with friends. Replace this sample text with your own story."
+    },
+    {
+      "type": "cta", "background": "primary", "color": "#ffffff", "titleStyle": { "color": "#ffffff" },
+      "title": "Order ahead on WhatsApp", "text": "Sample button: the link goes nowhere.",
+      "buttons": [ { "label": "Message us", "href": "#contact", "variant": "light" } ]
+    }
+  ],
+
+  "footer": {
+    "text": "Sample café. Everything on this page comes from one JSON file.",
+    "columns": [
+      { "title": "Find us", "lines": ["Main Road, Your Town", "Open 6 am to 10 pm"] },
+      { "title": "Say hello", "lines": ["+91 00000 00000"] }
+    ]
+  }
+}
