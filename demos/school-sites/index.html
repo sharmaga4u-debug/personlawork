@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14213d">
+<title>School website designs | Giresh</title>
+<style>
+  :root { --ink: #14213d; --muted: #5b6474; --line: #e2e6ee; --bg: #f6f7fb; --accent: #0f6e5a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
+  header { background: var(--ink); color: #fff; padding: 44px 20px 36px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  header a { color: #c9d4ff; text-decoration: none; font-size: .95rem; margin-right: 16px; }
+  h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); margin: 14px 0 8px; }
+  header p { max-width: 760px; color: #dfe5f5; margin: 0; }
+  main { padding: 26px 20px 60px; }
+  .name-box { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 24px; }
+  .name-box label { font-weight: 600; }
+  .name-box input { flex: 1; min-width: 220px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+  .name-box button { padding: 11px 16px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .name-box button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .name-box small { width: 100%; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .tpl { background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+  .tpl .shot { aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--line); background: #eef1f8; }
+  .tpl .shot img { width: 100%; display: block; }
+  .tpl .body { padding: 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .tpl h2 { margin: 0; font-size: 1.2rem; }
+  .tpl p { margin: 0; color: #2c3445; font-size: .95rem; }
+  .sw { display: flex; gap: 6px; } .sw i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,.1); }
+  .tpl a.go { margin-top: auto; text-align: center; text-decoration: none; background: var(--c); color: #fff; font-weight: 700; border-radius: 10px; padding: 11px; }
+  h3 { margin: 36px 0 12px; }
+  .inc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .inc div { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .inc b { display: block; margin-bottom: 4px; }
+  .inc span { color: var(--muted); font-size: .93rem; }
+  .pair { margin-top: 28px; background: #0f6e5a; color: #fff; border-radius: 18px; padding: 24px; display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .pair p { margin: 4px 0 0; color: #d4f1e8; max-width: 700px; }
+  .pair a { background: #fff; color: #0f6e5a; text-decoration: none; font-weight: 700; border-radius: 10px; padding: 11px 18px; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 20px 40px; }
+  footer a { color: var(--accent); }
+  @media (max-width: 900px) { .grid, .inc { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a href="../">← A2UI Lab</a><a href="../../#latest">Portfolio</a>
+  <h1>School website designs</h1>
+  <p>Three ready designs for a school website, built to work together with the SchoolDesk app: admission enquiries, notices and parent login all connect to it.
+    Every page works on phones. Text and pictures are samples, to be replaced with the school's own.</p>
+</div></header>
+<main class="wrap">
+  <form class="name-box" id="nameForm">
+    <label for="nm">Preview with a school's name:</label>
+    <input id="nm" maxlength="60" placeholder="Type the school's name">
+    <button class="primary" type="submit">Show in all designs</button>
+    <button type="button" id="reset">Reset</button>
+    <small>The name is kept only in this browser to preview the designs. It is not sent or saved anywhere else.</small>
+  </form>
+
+  <div class="grid">
+    <article class="tpl" style="--c:#14254a">
+      <div class="shot"><img src="thumbs/classic.jpg" alt="Classic design preview" loading="lazy"></div>
+      <div class="body"><h2>Classic</h2><div class="sw"><i style="background:#14254a"></i><i style="background:#c9a13b"></i><i style="background:#faf6ec"></i></div>
+        <p>Navy and gold with a school crest. Traditional and trusted; suits an established school with a long history.</p>
+        <a class="go" href="classic/">Open Classic</a></div>
+    </article>
+    <article class="tpl" style="--c:#0f766e">
+      <div class="shot"><img src="thumbs/modern.jpg" alt="Modern design preview" loading="lazy"></div>
+      <div class="body"><h2>Modern</h2><div class="sw"><i style="background:#0f766e"></i><i style="background:#14b8a6"></i><i style="background:#0f172a"></i></div>
+        <p>Clean, bright and current, with rounded cards. Shows the school as forward-looking and tech-friendly.</p>
+        <a class="go" href="modern/">Open Modern</a></div>
+    </article>
+    <article class="tpl" style="--c:#ef476f">
+      <div class="shot"><img src="thumbs/bright.jpg" alt="Bright design preview" loading="lazy"></div>
+      <div class="body"><h2>Bright</h2><div class="sw"><i style="background:#ef476f"></i><i style="background:#ffd166"></i><i style="background:#06d6a0"></i><i style="background:#118ab2"></i></div>
+        <p>Playful colours and friendly shapes. Speaks to parents of younger children: pre-primary and primary.</p>
+        <a class="go" href="bright/">Open Bright</a></div>
+    </article>
+  </div>
+
+  <h3>Every design includes</h3>
+  <div class="inc">
+    <div><b>Admissions enquiry</b><span>Parents fill a short form; it reaches the office on WhatsApp and the SchoolDesk admissions list.</span></div>
+    <div><b>Notice board and events</b><span>Holidays, exams and events, updated by the office without calling a developer.</span></div>
+    <div><b>Parent login</b><span>Opens SchoolDesk: attendance, fees due and homework for their own child only.</span></div>
+    <div><b>About and Principal's message</b><span>The school's story, classes, board and languages.</span></div>
+    <div><b>Facilities and gallery</b><span>Labs, library, buses and photos from school events.</span></div>
+    <div><b>Contact and map</b><span>Phone, email, timings and a Google Map, with call and WhatsApp buttons on phones.</span></div>
+  </div>
+
+  <div class="pair">
+    <div><b style="font-size:1.15rem">Website + SchoolDesk = one system</b>
+      <p>The website brings in admission enquiries; SchoolDesk handles attendance, fees, notices to parents and the principal's AI briefing.</p></div>
+    <a href="../schooldesk/">Open SchoolDesk</a>
+  </div>
+</main>
+<footer>Built by Giresh · <a href="mailto:sharma4uga@gmail.com?subject=School%20website">Ask for a walkthrough</a></footer>
+<script>
+  var inp = document.getElementById("nm");
+  try { inp.value = localStorage.getItem("ss-name") || ""; } catch (e) {}
+  document.getElementById("nameForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = inp.value.trim().slice(0, 60);
+    try { v ? localStorage.setItem("ss-name", v) : localStorage.removeItem("ss-name"); } catch (err) {}
+    alert(v ? "Done. Open any design to see \"" + v + "\"." : "Cleared.");
+  });
+  document.getElementById("reset").addEventListener("click", function () {
+    try { localStorage.removeItem("ss-name"); } catch (e) {}
+    inp.value = "";
+  });
+</script>
+</body>
+</html>

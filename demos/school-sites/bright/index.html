@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>School website template: Bright</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  :root { --red: #ef476f; --yellow: #ffd166; --green: #06d6a0; --blue: #118ab2; --ink: #2b2d42; --bg: #fffaf0; }
+  body { font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  h1, h2, h3, h4 { line-height: 1.2; }
+  header.site { position: sticky; top: 28px; z-index: 50; background: #fff; box-shadow: 0 4px 0 var(--yellow); }
+  header.site .wrap { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px 20px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 1.15rem; }
+  .logo-mark { width: 48px; height: 48px; border-radius: 50%; background: conic-gradient(var(--red) 0 25%, var(--yellow) 0 50%, var(--green) 0 75%, var(--blue) 0); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .site-nav { display: flex; gap: 4px; align-items: center; }
+  .site-nav a { text-decoration: none; font-weight: 700; padding: 8px 12px; border-radius: 999px; }
+  .site-nav a:nth-child(1):hover { background: #ffe3ea; } .site-nav a:nth-child(2):hover { background: #fff3cd; } .site-nav a:nth-child(3):hover { background: #d6fbef; } .site-nav a:nth-child(4):hover { background: #d9f1fa; }
+  .btn { display: inline-block; text-decoration: none; font-weight: 800; padding: 12px 24px; border-radius: 999px; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
+  .btn.red { background: var(--red); color: #fff !important; } .btn.blue { background: var(--blue); color: #fff; } .btn.white { background: #fff; color: var(--ink); }
+
+  .hero { background: var(--blue); color: #fff; position: relative; overflow: hidden; }
+  .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; }
+  .hero::before { width: 260px; height: 260px; background: var(--yellow); opacity: .25; left: -80px; top: -80px; }
+  .hero::after { width: 200px; height: 200px; background: var(--red); opacity: .25; right: 30%; bottom: -100px; }
+  .hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; padding: 64px 20px 90px; }
+  .hero h1 { font-size: clamp(2.2rem, 5vw, 3.5rem); margin: 10px 0 14px; }
+  .hero h1 span.hl { background: var(--yellow); color: var(--ink); padding: 0 10px; border-radius: 12px; }
+  .hero p { font-size: 1.12rem; opacity: .95; }
+  .hero .ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+  .art { background: #fff; border-radius: 40px 40px 40px 8px; padding: 14px; transform: rotate(2deg); box-shadow: 0 16px 0 rgba(0,0,0,.12); }
+  .wave { display: block; width: 100%; height: 60px; margin-top: -59px; position: relative; z-index: 2; }
+
+  .ticker { background: var(--yellow); font-weight: 700; overflow: hidden; white-space: nowrap; }
+  .ticker .track { display: inline-flex; gap: 60px; padding: 10px 0; animation: tick 40s linear infinite; }
+  @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  section { padding: 70px 0; }
+  .title { text-align: center; margin-bottom: 36px; }
+  .title h2 { font-size: clamp(1.9rem, 3.6vw, 2.6rem); margin: 0 0 6px; }
+  .title p { margin: 0; color: #6c6f85; }
+  .squiggle { display: block; margin: 8px auto 0; width: 90px; height: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .stat { border-radius: 24px; padding: 22px; text-align: center; color: #fff; }
+  .stat:nth-child(1) { background: var(--red); } .stat:nth-child(2) { background: #f4a300; } .stat:nth-child(3) { background: #05b386; } .stat:nth-child(4) { background: var(--blue); }
+  .stat b { display: block; font-size: 2.2rem; font-weight: 900; } .stat span { font-weight: 700; }
+
+  .about { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: center; }
+  .bubble { background: #fff; border: 3px solid var(--ink); border-radius: 30px; padding: 28px; position: relative; box-shadow: 8px 8px 0 var(--green); }
+  .bubble p { font-size: 1.08rem; margin: 0 0 12px; } .bubble b { color: var(--red); }
+
+  .programs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .program { background: #fff; border-radius: 28px; padding: 24px; text-align: center; border: 3px solid transparent; }
+  .program:nth-child(1) { border-color: var(--red); } .program:nth-child(2) { border-color: var(--yellow); } .program:nth-child(3) { border-color: var(--green); } .program:nth-child(4) { border-color: var(--blue); }
+  .program .pi { font-size: 2.6rem; }
+  .program h4 { margin: 8px 0 2px; font-size: 1.2rem; } .program .ps { font-weight: 800; color: var(--blue); font-size: .9rem; }
+  .program p { color: #5c5f75; font-size: .93rem; }
+
+  .facilities { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .fac { background: #fff; border-radius: 20px; padding: 18px; display: flex; align-items: center; gap: 12px; font-weight: 800; box-shadow: 0 5px 0 #f1e4c3; }
+  .fac span { font-size: 1.8rem; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .paper { background: #fff; border-radius: 26px; padding: 24px; box-shadow: 0 6px 0 #f1e4c3; }
+  .paper h3 { margin-top: 0; }
+  .notices { list-style: none; padding: 0; margin: 0; }
+  .notices li { display: flex; gap: 12px; padding: 12px 0; border-bottom: 2px dotted #eadfbf; }
+  .notices time { flex: none; background: var(--red); color: #fff; border-radius: 999px; font-weight: 800; font-size: .8rem; padding: 3px 10px; height: fit-content; }
+  .event { display: flex; gap: 14px; padding: 10px 0; }
+  .event .date { flex: none; width: 62px; height: 62px; border-radius: 50%; background: var(--yellow); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .event .date b { font-size: 1.35rem; line-height: 1; } .event .date span { font-size: .72rem; font-weight: 800; text-transform: uppercase; }
+  .event h4 { margin: 4px 0 0; } .event p { margin: 2px 0 0; color: #5c5f75; font-size: .92rem; }
+
+  .adm { background: var(--green); border-radius: 40px; padding: 40px; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 26px; }
+  .step { background: #fff; border-radius: 24px; padding: 18px; text-align: center; }
+  .step b { display: inline-flex; width: 42px; height: 42px; border-radius: 50%; background: var(--ink); color: var(--yellow); align-items: center; justify-content: center; font-weight: 900; }
+  .step h4 { margin: 8px 0 2px; } .step p { margin: 0; font-size: .9rem; color: #5c5f75; }
+  form#enquiry { background: #fff; border-radius: 28px; padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  form#enquiry label { font-weight: 800; font-size: .88rem; display: flex; flex-direction: column; gap: 5px; }
+  form#enquiry input, form#enquiry select { padding: 12px 14px; border: 2px solid #e6dcc0; border-radius: 16px; font: inherit; }
+  form#enquiry button { grid-column: 1 / -1; border: 0; cursor: pointer; font: inherit; font-weight: 800; }
+
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .gallery .ph { border-radius: 28px; }
+  .gallery .ph:nth-child(odd) { transform: rotate(-1.5deg); } .gallery .ph:nth-child(even) { transform: rotate(1.5deg); }
+
+  footer { background: var(--ink); color: #e9e9f2; padding: 50px 0 22px; border-top: 8px solid var(--yellow); }
+  footer .cols { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 30px; }
+  footer h4 { color: var(--yellow); margin-top: 0; }
+  footer a { text-decoration: none; display: block; margin: 4px 0; }
+  .map { height: 120px; border-radius: 20px; border: 2px dashed #6c6f85; display: flex; align-items: center; justify-content: center; font-size: .85rem; }
+  .copy { text-align: center; font-size: .82rem; margin-top: 30px; opacity: .7; }
+
+  @media (max-width: 860px) {
+    .hero .wrap, .about, .two, footer .cols { grid-template-columns: 1fr; }
+    .programs, .facilities, .steps, .stats { grid-template-columns: 1fr 1fr; }
+    .gallery { grid-template-columns: 1fr 1fr; }
+    form#enquiry { grid-template-columns: 1fr; }
+    .adm { padding: 22px; }
+    header.site { position: static; }
+  }
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="brand" href="#"><div class="logo-mark"></div><span data-s="name"></span></a>
+  <button class="menu-toggle" aria-label="Menu">☰</button>
+  <nav class="site-nav">
+    <a href="#about">About</a><a href="#learning">Learning</a><a href="#fun">Facilities</a><a href="#notices">Notices</a><a href="#admissions">Admissions</a><a href="#contact">Contact</a>
+    <a class="btn red" href="../../schooldesk/">Parent login</a>
+  </nav>
+</div></header>
+
+<section class="hero" style="padding:0"><div class="wrap">
+  <div>
+    <div style="font-weight:800;letter-spacing:.08em">🎒 ADMISSIONS OPEN 2027-28</div>
+    <h1>Happy kids learn <span class="hl">better!</span></h1>
+    <p>At <b data-s="name"></b>, children learn through play, stories and projects. <span data-s="classes"></span>.</p>
+    <div class="ctas"><a class="btn red" href="#admissions">Enquire now</a><a class="btn white" href="#learning">See how we teach</a></div>
+  </div>
+  <div class="art" id="s-building"></div>
+</div></section>
+<svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0,30 C240,70 480,-10 720,30 C960,70 1200,-10 1440,30 L1440,60 L0,60 Z" fill="#ffd166"/></svg>
+<div class="ticker"><div class="track" id="s-ticker"></div></div>
+
+<section><div class="wrap"><div class="stats" id="s-stats"></div></div></section>
+
+<section id="about" style="padding-top:10px"><div class="wrap about">
+  <div><div class="title" style="text-align:left"><h2>Hello, parents! 👋</h2></div>
+    <p style="font-size:1.08rem">We are a friendly neighbourhood school teaching <span data-s="classes"></span>. English medium, with Telugu and Hindi. Our teachers know every child, and we keep parents updated every day on WhatsApp.</p>
+    <a class="btn blue" href="#admissions">Plan a visit</a></div>
+  <div class="bubble"><p>“<span data-s="message"></span>”</p><b data-s="principal"></b></div>
+</div></section>
+
+<section id="learning" style="background:#fff3d6"><div class="wrap">
+  <div class="title"><h2>How we learn</h2><svg class="squiggle" viewBox="0 0 90 12"><path d="M2 6 Q 12 0 22 6 T 42 6 T 62 6 T 88 6" fill="none" stroke="#ef476f" stroke-width="4" stroke-linecap="round"/></svg></div>
+  <div class="programs" id="s-programs"></div>
+</div></section>
+
+<section id="fun"><div class="wrap">
+  <div class="title"><h2>Places to learn and play</h2><svg class="squiggle" viewBox="0 0 90 12"><path d="M2 6 Q 12 0 22 6 T 42 6 T 62 6 T 88 6" fill="none" stroke="#06d6a0" stroke-width="4" stroke-linecap="round"/></svg></div>
+  <div class="facilities" id="s-facilities"></div>
+</div></section>
+
+<section id="notices" style="padding-top:0"><div class="wrap two">
+  <div class="paper"><h3>📢 Notice board</h3><ul class="notices" id="s-notices"></ul></div>
+  <div class="paper"><h3>🎉 Coming up</h3><div id="s-events"></div></div>
+</div></section>
+
+<section id="admissions" style="padding-top:0"><div class="wrap"><div class="adm">
+  <div class="title"><h2>Join our school family</h2><p style="color:#1f4d40">Admissions 2027-28 · four easy steps</p></div>
+  <div class="steps" id="s-steps"></div>
+  <form id="enquiry">
+    <label>Parent's name<input name="parent" required></label>
+    <label>Child's name<input name="child" required></label>
+    <label>Class<select name="cls"><option>Nursery</option><option>LKG</option><option>UKG</option><option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option></select></label>
+    <label>Phone (WhatsApp)<input name="phone" inputmode="tel" required></label>
+    <button class="btn red" type="submit">Send enquiry 🚀</button>
+  </form>
+</div></div></section>
+
+<section id="gallery" style="padding-top:0"><div class="wrap">
+  <div class="title"><h2>Fun moments</h2></div>
+  <div class="gallery" id="s-gallery"></div>
+</div></section>
+
+<footer id="contact"><div class="wrap">
+  <div class="cols">
+    <div><h4 data-s="name"></h4><p><span data-s="address"></span><br>📞 <span data-s="phone"></span><br>✉ <span data-s="email"></span><br>🕘 <span data-s="hours"></span></p><div class="map">Google Map of the school goes here</div></div>
+    <div><h4>Explore</h4><a href="#about">About</a><a href="#learning">Learning</a><a href="#fun">Facilities</a><a href="#gallery">Gallery</a></div>
+    <div><h4>Parents</h4><a href="../../schooldesk/">Parent login (SchoolDesk)</a><a href="#notices">Notices</a><a href="#admissions">Admissions</a></div>
+  </div>
+  <div class="copy">© <span data-year></span> <span data-s="name"></span> · Made with ❤ for our kids</div>
+</div></footer>
+
+<script src="../content.js"></script>
+<script>
+  SCHOOL.render({ title: "Bright", hue: 340, colors: { wall: "#fff3d6", roof: "#ef476f", trim: "#2b2d42", sky: "#d9f1fa" } });
+  var t = document.getElementById("s-ticker"); t.innerHTML += t.innerHTML;
+</script>
+</body>
+</html>

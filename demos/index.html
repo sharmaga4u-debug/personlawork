@@ -31,6 +31,9 @@
     .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
     .btns a { font-size: .9rem; text-decoration: none; border-radius: 10px; padding: 9px 14px; border: 1px solid var(--line); color: var(--ink); }
     .btns a.primary { background: var(--c, var(--accent)); border-color: var(--c, var(--accent)); color: #fff; font-weight: 600; }
+    .feature { display: flex; gap: 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: #fff; border: 2px solid #0f6e5a; border-radius: 16px; padding: 20px; margin-bottom: 22px; text-decoration: none; color: var(--ink); }
+    .feature h2 { margin: 8px 0 4px; font-size: 1.25rem; } .feature p { margin: 0; color: #2c3445; max-width: 720px; }
+    .feature .go { background: #0f6e5a; color: #fff; font-weight: 700; border-radius: 10px; padding: 10px 16px; white-space: nowrap; }
     footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 20px 40px; }
     footer a { color: var(--accent); }
   </style>
@@ -47,6 +50,12 @@
   <main class="wrap">
     <div class="note">All apps here are <strong>free demos</strong>: no login, no server, data stays on your device. Prices and other numbers inside them are
       <strong>samples</strong>. Tap <em>{ } A2UI</em> inside an app to see the agent's messages.</div>
+    <a class="feature" href="school-sites/">
+      <div><span class="badge">New · for schools</span>
+        <h2>School website designs</h2>
+        <p>Three ready website designs (Classic, Modern, Bright) that work with SchoolDesk: admission enquiries, notices and parent login. Preview them with any school's name.</p></div>
+      <span class="go">See the designs →</span>
+    </a>
     <div class="grid" id="apps"></div>
   </main>
   <footer>Built by Giresh · <a href="mailto:sharma4uga@gmail.com?subject=A2UI%20Lab">Ask for a test APK or a walkthrough</a></footer>
