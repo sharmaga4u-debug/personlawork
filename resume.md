@@ -5,7 +5,7 @@
 
 ## Professional Summary
 
-Technical Lead & Architect with over **13+ years of expertise** delivering high-scale web applications and robust cybersecurity solutions. Specialized in **Next.js, React, and Backend-for-Frontend (BFF) architectures**. Recognized for successfully piloting multi-national integration projects and leading global teams, backed by extensive client-facing experience including **3 years stationed in Kuala Lumpur, Malaysia**.
+Technical Lead & Architect with over **13+ years of expertise** delivering high-scale web applications and robust cybersecurity solutions. Specialized in **Next.js, React, and Backend-for-Frontend (BFF) architectures**. Recognized for successfully piloting multi-national integration projects and leading global teams, backed by extensive client-facing experience including **3 years stationed in Kuala Lumpur, Malaysia**. Now also builds and ships his own products: AI assistants, A2UI apps and a family game for the TV.
 
 ---
 
@@ -25,10 +25,10 @@ Technical Lead & Architect with over **13+ years of expertise** delivering high-
 
 ## Professional Experience
 
-### Cognizant Technology Solutions
-**Technical Lead / Senior System Analyst** | Hyderabad, India & Kuala Lumpur, Malaysia | *May 2019 – Present*
+### Technical Lead / Senior System Analyst
+*Global IT services company* | Hyderabad, India & Kuala Lumpur, Malaysia | *May 2019 – Present*
 
-**Project: Fresenius Health Care Integration**
+**Global healthcare platform**
 - Orchestrating the architecture of a global healthcare platform using **Next.js** and **TypeScript** for enterprise-grade stability.
 - Leading the integration of **Adobe Experience Manager (AEM)** for dynamic content delivery across multi-location sites.
 - Architected **BFF layers** to bridge modern React frontends with legacy Java-based healthcare APIs.
@@ -40,15 +40,15 @@ Technical Lead & Architect with over **13+ years of expertise** delivering high-
 - Implemented automation processes and developed dynamic dashboards (in React) to monitor team performance and project metrics.
 - Conducted data analysis and prepared comprehensive reports for management and clients.
 
-**Senior System Analyst (Dynpro) – Hyderabad, India**
+**Senior System Analyst – Hyderabad, India**
 - Managed service order systems and payment details, addressing business transaction issues with critical **24x7 support**.
 - Developed design documents and coordinated with clients for approvals and sign-offs.
 - Performed database analysis, implemented code changes, and provided production environment support.
 
 ---
 
-### YuppTV
-**System Analyst** | Hyderabad, India | *July 2015 – May 2019*
+### System Analyst
+*Internet TV streaming company* | Hyderabad, India | *July 2015 – May 2019*
 
 - Led development and integration of features for global internet TV services using **HTML5, CSS3, JavaScript**, and **ReactJS**.
 - Designed and implemented scalable state management solutions using ReactJS for complex data flow and asynchronous operations.
@@ -57,18 +57,24 @@ Technical Lead & Architect with over **13+ years of expertise** delivering high-
 
 ---
 
-### Exaact CompuSoft Global Solutions
-**System Analyst** | Hyderabad, India | *Dec 2012 – July 2015*
+### System Analyst
+*Logistics software company* | Hyderabad, India | *Dec 2012 – July 2015*
 
 - Developed and integrated features for a comprehensive **Freight Management System** leveraging YUI, HTML5, and JavaScript.
 - Focused on creating user-friendly solutions and automating key processes to improve operational efficiency.
 
 ---
 
-## Personal Project
+## My Own Products
 
-**Kinnect – encrypted family chat app** (private beta): end-to-end encrypted chats and group video calls,
-medicine reminders, daily check-ins and SOS, on-device translation. React 19, Capacitor, WebRTC, MQTT, ECDH + AES-GCM.
+- **Family Housie** – a family game on the TV; phones are the tickets. Android TV and LG webOS builds.
+- **SchoolDesk** – AI dashboard for schools (fees, attendance, notices, parent login), with an MCP server so it works inside Claude.
+- **A2UI Lab** – six free A2UI apps, plus SiteJSON, which builds a whole website from one JSON file.
+- **Front Desk** – WhatsApp AI assistant for small businesses.
+- **Ooru Seva** – home-services marketplace for towns.
+- **Voice Studio** – Telugu AI voice-over web app.
+- **Kinnect** – encrypted family chat app (private beta): end-to-end encrypted chats and group video calls,
+  medicine reminders, daily check-ins and SOS, on-device translation. React 19, Capacitor, WebRTC, MQTT, ECDH + AES-GCM.
 
 ---
 
